@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { assetPath } from '../lib/assetPath'
-import { createCorgi } from './orbitCorgi'
 import { createDogEffect } from './orbitDogEffect'
 
 const { clamp, damp } = THREE.MathUtils
@@ -90,7 +89,8 @@ export function mountOrbit({ host, entries, onHover, onOpen, onContextLost }) {
   rim.position.set(4, 3, -6)
   scene.add(ambient, key, rim)
 
-  let { dog, animate } = createCorgi()
+  let dog = new THREE.Group()
+  let animate = () => {}
   const platform = new THREE.Group()
   platform.add(dog)
   scene.add(platform)
@@ -153,41 +153,55 @@ export function mountOrbit({ host, entries, onHover, onOpen, onContextLost }) {
 
   let targets = [...cards.map(({ mesh }) => mesh), dog]
 
+  let disposed = false
+  let retryTimer = 0
   const modelLoader = new GLTFLoader()
-  modelLoader.load(assetPath('/models/dog_single_textured.glb'), (gltf) => {
-    const inner = gltf.scene
-    // tick() drives dog.scale/position every frame, so normalize inside a wrapper group.
-    // Match the built-in corgi: about 2.8 units tall, spanning y ≈ -1.25 to 1.55.
-    const box = new THREE.Box3().setFromObject(inner)
-    const size = box.getSize(new THREE.Vector3())
-    const center = box.getCenter(new THREE.Vector3())
-    const scale = 2.8 / Math.max(size.y, 1e-6)
-    inner.scale.setScalar(scale)
-    inner.position.set(-center.x * scale, -center.y * scale + 0.15, -center.z * scale)
-    const model = new THREE.Group()
-    model.add(inner)
-    platform.remove(dog)
-    dogEffect.dispose()
-    dog = model
-    animate = () => {}
-    platform.add(dog)
-    targets = [...cards.map(({ mesh: cardMesh }) => cardMesh), dog]
-    dogEffect = createDogEffect(dog, [ambient, key, rim])
-    dogEffect.enableRaycast(ray)
-    // Upload textures and compile shaders now, while the section is still offscreen,
-    // so the first visible frame doesn't stall mid-transition.
-    inner.traverse((node) => {
-      if (!node.isMesh) return
-      for (const material of [node.material].flat()) {
-        for (const value of Object.values(material)) {
-          if (value?.isTexture) renderer.initTexture(value)
+  const modelUrl = assetPath('/models/dog_single_textured.glb')
+
+  function loadDogModel(attempt = 0) {
+    modelLoader.load(modelUrl, (gltf) => {
+      if (disposed) return
+      const inner = gltf.scene
+      // tick() drives dog.scale/position every frame, so normalize inside a wrapper group.
+      // Match the built-in corgi: about 2.8 units tall, spanning y ≈ -1.25 to 1.55.
+      const box = new THREE.Box3().setFromObject(inner)
+      const size = box.getSize(new THREE.Vector3())
+      const center = box.getCenter(new THREE.Vector3())
+      const scale = 2.8 / Math.max(size.y, 1e-6)
+      inner.scale.setScalar(scale)
+      inner.position.set(-center.x * scale, -center.y * scale + 0.15, -center.z * scale)
+      const model = new THREE.Group()
+      model.add(inner)
+      platform.remove(dog)
+      dogEffect.dispose()
+      dog = model
+      animate = () => {}
+      platform.add(dog)
+      targets = [...cards.map(({ mesh: cardMesh }) => cardMesh), dog]
+      dogEffect = createDogEffect(dog, [ambient, key, rim])
+      dogEffect.enableRaycast(ray)
+      // Upload textures and compile shaders now, while the section is still offscreen,
+      // so the first visible frame doesn't stall mid-transition.
+      inner.traverse((node) => {
+        if (!node.isMesh) return
+        for (const material of [node.material].flat()) {
+          for (const value of Object.values(material)) {
+            if (value?.isTexture) renderer.initTexture(value)
+          }
         }
+      })
+      renderer.compile(scene, camera)
+    }, undefined, (error) => {
+      if (disposed) return
+      if (attempt < 2) {
+        retryTimer = window.setTimeout(() => loadDogModel(attempt + 1), 1500 * (attempt + 1))
+        return
       }
+      console.warn('GLB dog model failed to load', error)
     })
-    renderer.compile(scene, camera)
-  }, undefined, (error) => {
-    console.warn('GLB dog model is unavailable, using the built-in fallback', error)
-  })
+  }
+
+  loadDogModel()
 
   function setHover(next) {
     if (hovered === next) return
@@ -391,6 +405,8 @@ export function mountOrbit({ host, entries, onHover, onOpen, onContextLost }) {
       }
     },
     dispose() {
+      disposed = true
+      clearTimeout(retryTimer)
       visible = false
       cancelAnimationFrame(frame)
       observer.disconnect()

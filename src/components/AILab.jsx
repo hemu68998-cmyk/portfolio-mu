@@ -1,3 +1,4 @@
+import Channel from './Channel'
 import {useRef, useState} from 'react'
 import { codingWorks, dushulang, film } from '../data/content'
 import './AILab.css'
@@ -18,7 +19,7 @@ export default function AILab(){
  const [open,setOpen]=useState(false)
  return <>
  <section className="lab" id="lab"><div className="lab-shell">
- <header className="lab-head"><div><p className="lab-ch mono">CH 04</p><h2>AI 产品与 AI Coding</h2></div></header>
+ <header className="lab-head"><div><Channel id="lab"/><h2>AI 产品与 AI Coding</h2></div></header>
  <div className="lab-screen lab-coding">
  {codingWorks.map((work,i)=><article key={work.title} className="lab-work" data-images={work.images.length}>
  <div className="lab-work-images">{work.images.map(img=><img loading="lazy" key={img.src} {...img}/>)}</div>
@@ -32,7 +33,7 @@ export default function AILab(){
  {open && <iframe title="学习计划小程序" sandbox="allow-scripts" src="./plan.html#create"/>}
  </dialog></section>
  <section className="lab" id="studio"><div className="lab-shell">
- <header className="lab-head"><div><p className="lab-ch mono">CH 05</p><h2>AI 影像与设计作品</h2></div><a href="#project-orbit">进入 3D 设计展厅 ↓</a></header>
+ <header className="lab-head"><div><Channel id="studio"/><h2>AI 影像与设计作品</h2></div><a href="#project-orbit">进入 3D 设计展厅 ↓</a></header>
  <div className="lab-screen"><div className="lab-panel lab-film">
              <div className="lab-tv">
               <video src={film.src} poster={film.poster} controls preload="metadata" playsInline aria-label={`${film.title}短片`} />

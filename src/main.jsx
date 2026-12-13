@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import './channel.css'
 
 // 注意：刻意不用 StrictMode。
 // StrictMode 在 dev 下会 double-invoke effect，而 WebGL 的 canvas context 是单例绑定，

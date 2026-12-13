@@ -24,9 +24,9 @@ export default function Nav(){
  },[])
  return <header ref={root} className="tuner">
  {active==='hero'&&!open&&<a href="#profile" data-skip="">跳过开场 ↓</a>}
- <button aria-label="频道菜单" aria-expanded={open} onClick={()=>toggle(!open)}>CH {num(ids.indexOf(active)+1)} / 06　{open?'×':'☰'}</button>
+ <button aria-label="频道菜单" aria-expanded={open} onClick={()=>toggle(!open)}><span key={active} className="tuned">CH {num(ids.indexOf(active)+1)}</span> / 06　{open?'×':'☰'}</button>
  {open&&<nav onClick={()=>toggle(false)}><strong>HE MU CHANNEL.</strong>
  {nav.map(({id,label},i)=><a key={id} aria-current={active===id?'location':undefined} href={'#'+id}><small>{num(i+1)}</small>{label}</a>)}
- <a href="./hemu.pdf" download="何霂简历.pdf">↓ 下载简历</a></nav>}
+ <a href="./hemu.pdf?v=20261214" download="何霂-北师珠-28届研二-可实习6个月-随时到岗.pdf">↓ 下载简历</a></nav>}
  </header>
 }

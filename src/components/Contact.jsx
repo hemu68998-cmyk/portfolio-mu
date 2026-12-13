@@ -1,3 +1,4 @@
+import Channel from './Channel'
 import { useState } from 'react'
 import { profile } from '../data/content'
 import { assetPath } from '../lib/assetPath'
@@ -8,7 +9,7 @@ import './Contact.css'
 const email = profile.contacts[0].value
 
 /**
- * CH05：进入视口时画面像 CRT 关机一样收成光点，再亮出一张面试入场券。
+ * CH06：进入视口时画面像 CRT 关机一样收成光点，再亮出一张面试入场券。
  * 撕下存根会把邮箱复制到剪贴板；联系方式在票面下方始终可见。
  */
 export default function Contact() {
@@ -34,7 +35,7 @@ export default function Contact() {
 
       <div className="shell contact-inner">
         <div className="contact-copy">
-          <span className="eyebrow">CH 06 · 关机前，留个联系方式</span>
+          <Channel id="contact"/><p className="signoff">关机前，留个联系方式</p>
           <h2 className="contact-title">
             有合适的产品或设计机会，<span>期待和你聊聊</span>
           </h2>

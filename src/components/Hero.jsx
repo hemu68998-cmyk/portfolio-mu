@@ -1,3 +1,4 @@
+import Channel from './Channel'
 import { useEffect, useRef, useState } from 'react'
 import '@fontsource/bodoni-moda/latin-600.css'
 import ASCIIText from './ASCIIText'
@@ -240,7 +241,7 @@ export default function Hero() {
                 )
               })}
               {broadcast > 0 && <span key={`light-${broadcast}`} className="intro-tune" />}
-              <span className="intro-channel-tag">CH {channelNumber}</span>
+              <span className="intro-channel-tag">TV {channelNumber}</span>
             </div>
           </div>
         </div>
@@ -275,7 +276,7 @@ export default function Hero() {
           </p>
         </div>
 
-        <div className="air">● ON AIR</div><div className="intro-crt" aria-hidden="true" />
+        <div className="air"><Channel id="hero" /><span>ON AIR</span></div><div className="intro-crt" aria-hidden="true" />
         <div className="intro-glow" aria-hidden="true" />
       </div>
     </section>

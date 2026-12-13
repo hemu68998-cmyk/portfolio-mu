@@ -1,3 +1,4 @@
+import Channel from './Channel'
 import { useEffect, useRef, useState } from 'react'
 import { journey } from '../data/content'
 import { assetPath } from '../lib/assetPath'
@@ -12,7 +13,7 @@ const houses = [
 ]
 
 /**
- * CH03：手绘的漂浮铁路岛插画，三栈房子是热区，点开看对应的实习经历。
+ * CH03：手绘的漂浮铁路岛插画，三座房子是热区，点开看对应的实习经历。
  * 指针带动插画做轻微视差，整张图持续缓慢浮动。
  * 窄屏和减少动态效果时退回成纵向站点列表。
  */
@@ -68,13 +69,13 @@ export default function Journey() {
   return (
     <section className="jr" id="journey" aria-labelledby="journey-title">
       <header className="jr-head">
-        <p className="jr-ch mono">CH 03</p>
+        <Channel id="journey"/>
         <h2 id="journey-title">实习经历</h2>
       </header>
 
       <div className="jr-stage" ref={stageRef}>
         <div className="jr-art">
-          <img src={assetPath('/journey/island.jpg')} alt="漂浮的铁路小岛，岛上有三栈房子" />
+          <img src={assetPath('/journey/island.jpg')} alt="漂浮的铁路小岛，岛上有三座房子" />
           {houses.map((house, index) => (
             <button
               key={house.name}
@@ -99,7 +100,7 @@ export default function Journey() {
       </div>
 
       {stop && (
-        <div className="jr-card-layer" onClick={() => setOpened(null)}>
+        <div className="jr-card-layer" data-lenis-prevent="" onClick={() => setOpened(null)}>
           <article
             className="jr-card"
             data-layout={stop.branches ? 'branches' : 'points'}
@@ -109,10 +110,10 @@ export default function Journey() {
             onClick={(event) => event.stopPropagation()}
           >
             <button type="button" className="jr-close" onClick={() => setOpened(null)} aria-label="关闭">×</button>
-            <p className="jr-card-meta mono">{stop.stop} · {stop.period}</p>
+            <p className="jr-card-meta mono">CH 03　/　{stop.stop} · {stop.period}</p>
             <h3>{stop.company}</h3>
             <p className="jr-card-role">{stop.role}</p>
-            <p className="jr-card-place"><span className="mono">场景</span>{houses[opened].name}</p>
+
             <ul className="jr-card-skills" aria-label="能力标签">
               {stop.skills.map((skill) => <li key={skill}>{skill}</li>)}
             </ul>
@@ -146,7 +147,7 @@ export default function Journey() {
               {(item.branches ?? item.points).map((entry) => (
                 typeof entry === 'string'
                   ? <li key={entry}>{entry}</li>
-                  : <li key={entry.title}><b>{entry.title}</b>{entry.text}{entry.metric ? ` · ${entry.metric}` : ''}</li>
+                  : <li key={entry.title}><b>{entry.title}</b>{entry.text}{entry.metric && <p className="jr-metric">{entry.metric}</p>}</li>
               ))}
             </ul>
           </li>

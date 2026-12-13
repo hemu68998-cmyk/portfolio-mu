@@ -1,3 +1,4 @@
+import Channel from './Channel'
 import { useState } from 'react'
 import { education, languages, profile } from '../data/content'
 import { assetPath } from '../lib/assetPath'
@@ -27,6 +28,7 @@ export default function Profile() {
   return (
     <section className="pf" id="profile" ref={ref}>
       {/* 不用通用的 .reveal（整块淡入），这一屏的入场由 Profile.css 逐元素编排 */}
+      <header className="profile-channel"><Channel id="profile"/><h2>关于我</h2></header>
       <div className={cls.endsWith(' in') ? 'pf-wrap is-in' : 'pf-wrap'}>
         <figure className="pf-poster">
           <img className="pf-photo" src={assetPath('/profile-girl.jpg')} alt={`${profile.name}的人像`} />
@@ -104,7 +106,7 @@ export default function Profile() {
               <div><b>设计表达</b> 交互、视觉与三维建模<small>Figma · PS · AI · Rhino · Blender · InDesign</small></div>
             </div>
             <p className="label">语言</p>
-            <p className="pf-kit-langs">{languages.join(' · ')}</p><a className="cv-link" href="./hemu.pdf" download="何霂简历.pdf">下载简历 ↓</a>
+            <p className="pf-kit-langs">{languages.join(' · ')}</p><a className="cv-link" href="./hemu.pdf?v=20261214" download="何霂-北师珠-28届研二-可实习6个月-随时到岗.pdf">下载简历 ↓</a>
           </div>
         </aside>
       </div>

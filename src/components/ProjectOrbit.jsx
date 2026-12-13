@@ -195,7 +195,7 @@ export default function ProjectOrbit() {
         )}
         {ready && showCursor && previewIndex === null && <PortfolioCursor className="orbit-ghost-cursor" zIndex={2} />}
         <div className="orbit-heading">
-          <h2 id="orbit-title">部分设计作品</h2>
+          <h2 id="orbit-title">设计作品</h2>
           <a href="#studio">AI 影像 <span aria-hidden="true">↑</span></a>
         </div>
 

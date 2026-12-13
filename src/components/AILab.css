@@ -306,3 +306,15 @@
 @media (prefers-reduced-motion: reduce) {
   .lab-static { display: none; }
 }
+#lab .lab-coding{grid-template-rows:auto;align-items:start}
+#lab .lab-work{grid-row:auto}
+.demo-launch{align-self:start;background:#f6d36b;color:#241d12;border-radius:40px;padding:12px 22px;cursor:pointer;font-size:15px}
+.case{border-top:1px solid #ffffff30;padding:14px 0 4px}
+.case summary{cursor:pointer;font-size:15px}
+.case b{display:block;color:#f6d36b;margin:18px 0 6px}
+.plan{margin:auto;width:min(410px,96vw);border:0;border-radius:21px;background:white;overflow:hidden;padding:0}
+.plan::backdrop{background:#080605cc;backdrop-filter:blur(9px)}
+.plan>div{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:44px;background:#181716;color:white;font-size:12px}
+.plan button{color:white;cursor:pointer;padding:9px}
+.plan iframe{border:0;display:block;width:100%;height:min(780px,calc(90dvh - 44px))}
+body:has(.plan[open]){overflow:hidden}

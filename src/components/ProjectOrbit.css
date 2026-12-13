@@ -306,3 +306,5 @@ html:has(.orbit-preview[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .orbit-bottom { margin-top: 24px; justify-content: flex-end; }
   .orbit-bottom > span { display: none; }
 }
+.orbit-stage > .orbit-lines{z-index:-1;opacity:calc(var(--orbit-cards-o,0) * .3);mask-image:linear-gradient(transparent 0%,black 6%,transparent 18% 82%,black 94%,transparent)}
+.orbit-stage .orbit-heading{top:max(76px,10vh)}

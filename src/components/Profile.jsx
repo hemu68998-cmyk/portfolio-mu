@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { education, languages, profile, toolkit } from '../data/content'
+import { education, languages, profile } from '../data/content'
 import { assetPath } from '../lib/assetPath'
 import { useReveal } from '../hooks'
 import './Profile.css'
@@ -54,17 +54,17 @@ export default function Profile() {
 
           <nav className="pf-crumbs" aria-label="快速跳转">
             <span className="pf-crumb red">关于我</span>
-            <a className="pf-crumb" href="#project-orbit">设计作品</a>
             <a className="pf-crumb" href="#journey">实习经历</a>
-            <a className="pf-crumb" href="#lab">AI 实验室</a>
+            <a className="pf-crumb" href="#lab">AI 产品</a>
+            <a className="pf-crumb" href="#studio">影像与设计</a>
             <a className="pf-crumb" href="#contact">联系我</a>
           </nav>
         </figure>
 
         <aside className="pf-side">
           <div>
-            <h3 className="pf-side-name">{profile.name}</h3>
-            <p className="pf-side-role">{profile.roles.join(' / ')}</p>
+            <h3 className="pf-side-name">{profile.name} <small>HE MU</small></h3>
+            <p className="pf-side-role">{profile.roles.join(' · ')}</p>
           </div>
 
           <ul className="pf-rows">
@@ -97,12 +97,14 @@ export default function Profile() {
           </div>
 
           <div className="pf-kit">
-            <p className="label">工具箱</p>
-            <ul>
-              {toolkit.map((tool) => <li key={tool}>{tool}</li>)}
-            </ul>
+            <p className="label">核心能力与工具</p>
+            <div className="skills">
+              <div><b>产品思维</b> 需求分析、规划与验证<small>墨刀 · XMind · SQL · Excel</small></div>
+              <div><b>AI 实践</b> 快速开发与影像创作<small>Codex · Claude Code · 剪映</small></div>
+              <div><b>设计表达</b> 交互、视觉与三维建模<small>Figma · PS · AI · Rhino · Blender · InDesign</small></div>
+            </div>
             <p className="label">语言</p>
-            <p className="pf-kit-langs">{languages.join(' · ')}</p>
+            <p className="pf-kit-langs">{languages.join(' · ')}</p><a className="cv-link" href="./hemu.pdf" download="何霂简历.pdf">下载简历 ↓</a>
           </div>
         </aside>
       </div>

@@ -384,3 +384,9 @@
     font-size: 11px;
   }
 }
+.pf .pf-side{gap:18px}
+.pf-side-name small{font:15px monospace;letter-spacing:.08em}
+.skills{display:grid;gap:9px;font-size:13px;line-height:1.5;margin:10px 0 16px}
+.skills b{margin-right:8px}
+.skills small{display:block;color:#beb9b1;font-size:12px}
+.cv-link{display:inline-block;margin-top:12px;font-size:14px;border-bottom:1px solid}

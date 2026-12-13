@@ -196,7 +196,7 @@ export default function ProjectOrbit() {
         {ready && showCursor && previewIndex === null && <PortfolioCursor className="orbit-ghost-cursor" zIndex={2} />}
         <div className="orbit-heading">
           <h2 id="orbit-title">部分设计作品</h2>
-          <a href="#profile">个人简介 <span aria-hidden="true">↓</span></a>
+          <a href="#studio">AI 影像 <span aria-hidden="true">↑</span></a>
         </div>
 
         <div
@@ -244,7 +244,7 @@ export default function ProjectOrbit() {
               <button type="button" aria-label="向右旋转" onClick={() => sceneRef.current?.rotate(1)}>→</button>
             </div>
           ) : <span>继续滚动</span>}
-          <a href="#journey">实习经历 <span aria-hidden="true">↓</span></a>
+          <a href="#contact">联系我 <span aria-hidden="true">↓</span></a>
         </div>
       </div>
 

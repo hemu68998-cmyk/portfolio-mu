@@ -34,7 +34,7 @@ export default function Contact() {
 
       <div className="shell contact-inner">
         <div className="contact-copy">
-          <span className="eyebrow">CH 05 · 关机前，留个联系方式</span>
+          <span className="eyebrow">CH 06 · 关机前，留个联系方式</span>
           <h2 className="contact-title">
             有合适的产品或设计机会，<span>期待和你聊聊</span>
           </h2>
@@ -73,7 +73,7 @@ export default function Contact() {
             <div className="contact-ticket-body">
               <span className="mono">面试入场券</span>
               <b>{profile.name}</b>
-              <span>{profile.roles.join(' / ')}</span>
+              <span>{profile.roles.join(' · ')}</span>
             </div>
           </TearTicket>
           <p className="contact-ticket-hint" role="status">
@@ -98,7 +98,7 @@ export default function Contact() {
         <span>
           © {year} {profile.name}
         </span>
-        <span>{profile.roles.join(' / ')}</span>
+        <span>{profile.roles.join(' · ')}</span>
         <span>使用 React + Vite 构建</span>
       </footer>
     </section>

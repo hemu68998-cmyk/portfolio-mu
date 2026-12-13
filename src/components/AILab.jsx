@@ -1,70 +1,41 @@
-import { useRef, useState } from 'react'
+import {useRef, useState} from 'react'
 import { codingWorks, dushulang, film } from '../data/content'
 import './AILab.css'
 
-const channels = [
-  { id: 'lab-film', number: '04-1', label: 'AI 影像' },
-  { id: 'lab-coding', number: '04-2', label: 'AI Coding' },
+const cases = [
+  [
+    ['用户问题','按列表浏览时，作品之间的空间关系容易丢失。点开细节后，怎样回到刚才的位置？'],
+    ['产品取舍','把作品放在无限画布上，用弹窗承载细节。观众可以在原位置继续探索，管理者则从独立面板维护作品。'],
+    ['实现与复盘','用 AI 辅助开发，把画布浏览、详情和管理串成已上线的产品。下一轮重点验证首次访问者能否发现拖动操作。']
+  ], [
+    ['用户问题','课程按文件存放，备考却按天推进。视频按分钟计，讲义按页计，很难直接估算一天的任务。'],
+    ['产品取舍','先按每天可用时间分配任务，再检查能否赶上考试。保留休息日，提供顺序学习和交替学习两种安排。'],
+    ['实现与复盘','用 AI 辅助开发排期和打卡流程。试着缩短备考时间，观察排期提示，再调整每天的学习量。下一步验证建议是否容易理解。']
+  ]
 ]
-
-/** CH04：用遥控器在两个子频道之间换台，换台时暂停正在播放的短片。 */
-export default function AILab() {
-  const [active, setActive] = useState(0)
-  const [flash, setFlash] = useState(0)
-  const videoRef = useRef(null)
-  const tabsRef = useRef([])
-
-  function tune(index) {
-    if (index === active) return
-    videoRef.current?.pause()
-    setActive(index)
-    setFlash((value) => value + 1)
-  }
-
-  function onKeyDown(event) {
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
-    event.preventDefault()
-    const next = (active + (event.key === 'ArrowRight' ? 1 : channels.length - 1)) % channels.length
-    tune(next)
-    tabsRef.current[next]?.focus()
-  }
-
-  return (
-    <section className="lab" id="lab" aria-labelledby="lab-title">
-      <div className="lab-shell">
-        <header className="lab-head">
-          <div>
-            <p className="lab-ch mono">CH 04</p>
-            <h2 id="lab-title">AI 实验室</h2>
-            <p>用 AI 生成、验证方案，再把想法做成能用的产品</p>
-          </div>
-
-          <div className="lab-remote" role="tablist" aria-label="AI 实验室频道" onKeyDown={onKeyDown}>
-            {channels.map((channel, index) => (
-              <button
-                key={channel.id}
-                ref={(node) => { tabsRef.current[index] = node }}
-                type="button"
-                role="tab"
-                id={`${channel.id}-tab`}
-                aria-selected={active === index}
-                aria-controls={channel.id}
-                tabIndex={active === index ? 0 : -1}
-                onClick={() => tune(index)}
-              >
-                <span className="mono">{channel.number}</span>
-                {channel.label}
-              </button>
-            ))}
-          </div>
-        </header>
-
-        <div className="lab-screen">
-          {flash > 0 && <span key={flash} className="lab-static" aria-hidden="true" />}
-
-          <div className="lab-panel lab-film" id="lab-film" role="tabpanel" aria-labelledby="lab-film-tab" hidden={active !== 0}>
-            <div className="lab-tv">
-              <video ref={videoRef} src={film.src} poster={film.poster} controls preload="metadata" playsInline aria-label={`${film.title}短片`} />
+export default function AILab(){
+ const modal=useRef(null)
+ const [open,setOpen]=useState(false)
+ return <>
+ <section className="lab" id="lab"><div className="lab-shell">
+ <header className="lab-head"><div><p className="lab-ch mono">CH 04</p><h2>AI 产品与 AI Coding</h2></div></header>
+ <div className="lab-screen lab-coding">
+ {codingWorks.map((work,i)=><article key={work.title} className="lab-work" data-images={work.images.length}>
+ <div className="lab-work-images">{work.images.map(img=><img loading="lazy" key={img.src} {...img}/>)}</div>
+ <div><h3>{work.title}</h3><p>{work.text}</p></div>
+ {i===1 && <button className="demo-launch" onClick={()=>{setOpen(true);modal.current.showModal()}}>体验学习计划 ↗</button>}
+ <details className="case"><summary>查看产品案例</summary>{cases[i].map(([k,v])=><p key={k}><b>{k}</b>{v}</p>)}</details>
+ </article>)}
+ </div></div>
+ <dialog ref={modal} className="plan" aria-label="学习计划体验版" data-lenis-prevent="" onClose={()=>setOpen(false)}>
+ <div>示例课程 · 无需网盘 · 关闭后重置<button onClick={()=>modal.current.close()}>关闭 ×</button></div>
+ {open && <iframe title="学习计划小程序" sandbox="allow-scripts" src="./plan.html#create"/>}
+ </dialog></section>
+ <section className="lab" id="studio"><div className="lab-shell">
+ <header className="lab-head"><div><p className="lab-ch mono">CH 05</p><h2>AI 影像与设计作品</h2></div><a href="#project-orbit">进入 3D 设计展厅 ↓</a></header>
+ <div className="lab-screen"><div className="lab-panel lab-film">
+             <div className="lab-tv">
+              <video src={film.src} poster={film.poster} controls preload="metadata" playsInline aria-label={`${film.title}短片`} />
               <p className="lab-tv-label mono">{film.title} · {film.length} · {film.style}</p>
             </div>
 
@@ -101,26 +72,6 @@ export default function AILab() {
                 {dushulang.caption}
               </figcaption>
             </figure>
-          </div>
 
-          <div className="lab-panel lab-coding" id="lab-coding" role="tabpanel" aria-labelledby="lab-coding-tab" hidden={active !== 1}>
-            {codingWorks.map((work) => (
-              <article className="lab-work" key={work.title} data-images={work.images?.length ?? 0}>
-                {work.images && (
-                  <div className="lab-work-images">
-                    {work.images.map((image) => <img key={image.src} src={image.src} alt={image.alt} loading="lazy" />)}
-                  </div>
-                )}
-                <div className="lab-work-copy">
-                  <h3>{work.title}</h3>
-                  <p>{work.text}</p>
-                  {work.link && <a href={work.link.href}>{work.link.label} <span aria-hidden="true">↑</span></a>}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
+ </div></div></div></section></>
 }

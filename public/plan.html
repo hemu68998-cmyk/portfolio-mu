@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; img-src data:; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>网盘学习计划 · 小程序版预览</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #e9ebef; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.caption { font-size: 13px; color: #6b7280; margin: 14px 0 0; text-align: center; line-height: 1.6; }
+.phone { --sab: 0px; position: relative; width: 375px; height: 812px; background: #f2f3f5; border-radius: 44px; overflow: hidden;
+  box-shadow: 0 0 0 10px #1d1f23, 0 20px 60px rgba(0,0,0,.25); }
+.phone.no-tab { --sab: 34px; }
+.status { height: 47px; background: #fff; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 8px 34px; font-size: 15px; font-weight: 600; }
+.status i { display: inline-block; width: 24px; height: 11px; border: 1.5px solid #111; border-radius: 3px; position: relative; }
+.status i::after { content: ''; position: absolute; inset: 1px; right: 4px; background: #111; border-radius: 1px; }
+.nav { height: 44px; background: #fff; display: flex; align-items: center; justify-content: center; position: relative; }
+.nav-title { font-size: 17px; font-weight: 600; color: #000; }
+.nav-back { position: absolute; left: 4px; top: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.nav-back::before { content: ''; width: 11px; height: 11px; border: solid #000; border-width: 0 0 2px 2px; transform: rotate(45deg); margin-left: 6px; }
+.capsule { position: absolute; right: 7px; top: 6px; width: 87px; height: 32px; border-radius: 16px; border: .5px solid rgba(0,0,0,.12);
+  background: rgba(255,255,255,.6); display: flex; align-items: center; }
+.capsule span { flex: 1; display: flex; align-items: center; justify-content: center; }
+.capsule .dots { gap: 3px; } .capsule .dots b { width: 4px; height: 4px; border-radius: 50%; background: #000; }
+.capsule .sep { flex: 0 0 .5px; height: 18px; background: rgba(0,0,0,.15); }
+.capsule .ring { } .capsule .ring b { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #000; position: relative; }
+.capsule .ring b::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #000; }
+#areas { position: absolute; left: 0; right: 0; top: 91px; bottom: 84px; }
+.phone.no-tab #areas { bottom: 0; }
+.phone.tab-hidden #tabbar { display: none !important; }
+.phone.tab-hidden #areas { bottom: 0; }
+/* navigationStyle: custom —— 页面铺满到状态栏下面，只保留胶囊按钮 */
+.phone { --vh: 8.12px; }
+.phone.nav-custom .status, .phone.nav-custom .nav { position: relative; z-index: 5; background: transparent; pointer-events: none; }
+.phone.nav-custom .nav-title, .phone.nav-custom .nav-back { visibility: hidden !important; }
+.phone.nav-custom #areas { top: 0; }
+.area { position: absolute; inset: 0; transform: translateZ(0); overflow: hidden; }
+.scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.wx-page { min-height: 100%; }
+#tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; padding-bottom: 34px; background: #fff; border-top: .5px solid rgba(0,0,0,.15); display: flex; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; user-select: none; }
+.tab img { width: 24px; height: 24px; margin-bottom: 3px; }
+.home-ind { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #000; z-index: 50; pointer-events: none; }
+/* 小程序基础组件的默认样式 */
+.wx-view, .wx-picker { display: block; }
+.wx-text { display: inline; }
+.wx-scroll-view { overflow-x: auto; scrollbar-width: none; }
+.wx-scroll-view::-webkit-scrollbar { display: none; }
+.wx-button { display: block; position: relative; margin: 0 auto; width: 184px; padding: 0 14px; font: inherit; font-size: 18px; border: 0; cursor: pointer;
+  background: #f8f8f8; color: #000; border-radius: 5px; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.wx-button[disabled] { cursor: default; }
+.wx-input::placeholder { color: #a9afbb; }
+.wx-input { display: block; border: 0; outline: 0; background: transparent; font: inherit; color: inherit; min-height: 1.4em; padding: 0; width: 100%; }
+[bindtap], .wx-view { -webkit-tap-highlight-color: transparent; }
+/* 系统弹窗与提示 */
+#toast-mask { position: absolute; inset: 0; z-index: 90; display: none; }
+.toast { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 91; display: none; background: rgba(17,17,17,.75);
+  color: #fff; border-radius: 8px; text-align: center; font-size: 14px; }
+.toast.show { display: block; }
+.toast.icon { width: 120px; min-height: 120px; padding: 22px 10px 14px; }
+.toast.text { max-width: 260px; padding: 10px 16px; }
+.toast-icon { width: 40px; height: 40px; margin: 0 auto 12px; position: relative; }
+.toast-icon.success::after { content: ''; position: absolute; left: 12px; top: 2px; width: 13px; height: 26px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.toast-icon.loading { border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.modal { position: absolute; inset: 0; z-index: 95; display: none; background: rgba(0,0,0,.6); align-items: center; justify-content: center; }
+.modal.show { display: flex; }
+.m-box { width: 300px; background: #fff; border-radius: 12px; text-align: center; overflow: hidden; }
+.m-title { font-size: 17px; font-weight: 600; padding: 32px 24px 0; }
+.m-content { font-size: 15px; color: rgba(0,0,0,.55); padding: 16px 24px 32px; line-height: 1.5; }
+.m-title[style*="none"] + .m-content { padding-top: 32px; color: #000; }
+.m-btns { display: flex; border-top: .5px solid rgba(0,0,0,.1); }
+.m-btns div { flex: 1; height: 56px; line-height: 56px; font-size: 17px; font-weight: 600; cursor: pointer; }
+.m-cancel { color: #000; border-right: .5px solid rgba(0,0,0,.1); }
+@media (max-width: 480px) {
+  body { display: block; background: #f2f3f5; }
+  .phone { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .status, .home-ind, .caption { display: none; }
+  #areas { top: 44px; bottom: calc(50px + env(safe-area-inset-bottom)); }
+  #tabbar { height: calc(50px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+  .phone.no-tab { --sab: env(safe-area-inset-bottom); }
+  .phone { --vh: 1vh; }
+  .phone.nav-custom #areas { top: 0; }
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>9:41</span><i></i></div>
+  <div class="nav">
+    <div class="nav-back" id="nav-back" aria-label="返回"></div>
+    <div class="nav-title" id="nav-title"></div>
+    <div class="capsule" aria-hidden="true"><span class="dots"><b></b><b></b><b></b></span><span class="sep"></span><span class="ring"><b></b></span></div>
+  </div>
+  <div id="areas"></div>
+  <div id="tabbar" role="tablist"></div>
+  <div class="home-ind"></div>
+  <div id="toast-mask"></div>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal"><div class="m-box"><div class="m-title"></div><div class="m-content"></div>
+    <div class="m-btns"><div class="m-cancel"></div><div class="m-ok"></div></div></div></div>
+</div>
+
+<script>window.__MP_SRC = {"files":{"app.json":"{\n  \"pages\": [\n    \"pages/today/today\",\n    \"pages/calendar/calendar\",\n    \"pages/materials/materials\",\n    \"pages/stats/stats\",\n    \"pages/create/create\",\n    \"pages/picker/picker\",\n    \"pages/study/study\"\n  ],\n  \"window\": {\n    \"navigationBarBackgroundColor\": \"#ffffff\",\n    \"navigationBarTextStyle\": \"black\",\n    \"navigationBarTitleText\": \"学习计划\",\n    \"backgroundColor\": \"#f2f3f5\",\n    \"backgroundTextStyle\": \"dark\"\n  },\n  \"tabBar\": {\n    \"color\": \"#8a8f99\",\n    \"selectedColor\": \"#2468f2\",\n    \"backgroundColor\": \"#ffffff\",\n    \"borderStyle\": \"black\",\n    \"list\": [\n      { \"pagePath\": \"pages/today/today\", \"text\": \"今日\", \"iconPath\": \"images/today.png\", \"selectedIconPath\": \"images/today-on.png\" },\n      { \"pagePath\": \"pages/calendar/calendar\", \"text\": \"日历\", \"iconPath\": \"images/calendar.png\", \"selectedIconPath\": \"images/calendar-on.png\" },\n      { \"pagePath\": \"pages/materials/materials\", \"text\": \"资料\", \"iconPath\": \"images/materials.png\", \"selectedIconPath\": \"images/materials-on.png\" },\n      { \"pagePath\": \"pages/stats/stats\", \"text\": \"统计\", \"iconPath\": \"images/stats.png\", \"selectedIconPath\": \"images/stats-on.png\" },\n      { \"pagePath\": \"pages/create/create\", \"text\": \"创建\", \"iconPath\": \"images/create.png\", \"selectedIconPath\": \"images/create-on.png\" }\n    ]\n  },\n  \"style\": \"v2\",\n  \"sitemapLocation\": \"sitemap.json\",\n  \"lazyCodeLoading\": \"requiredComponents\"\n}\n","app.wxss":"/* 全局样式：番茄打卡的布局 + 进度图表的配色\n   冷白底 #f7f8fa、深海军蓝文字 #16213a、亮蓝主色 #2f5bff，红色 #e5484d 只用于漏学\n   参照微信小程序设计指南：正文 30rpx、辅助 24–26rpx，可点区域不低于 88rpx */\npage {\n  background: #f7f8fa;\n  color: #16213a;\n  font-size: 30rpx;\n  line-height: 1.5;\n  font-family: -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Helvetica Neue\", sans-serif;\n}\nview, text, input, button, picker { box-sizing: border-box; }\n\n.page { padding: 16rpx 32rpx 48rpx; }\n.page-with-bar { padding-bottom: calc(184rpx + env(safe-area-inset-bottom)); }\n.num { font-variant-numeric: tabular-nums; }\n.mute { color: #636b7c; }\n\n\n/* 分组标题：粗标题 + 右侧辅助信息 */\n.h2 { display: flex; align-items: baseline; justify-content: space-between; margin: 36rpx 8rpx 20rpx; }\n.h2-title { font-size: 34rpx; font-weight: 800; white-space: nowrap; }\n.h2-side { font-size: 26rpx; color: #636b7c; }\n.h2-link { font-size: 26rpx; color: #2f5bff; font-weight: 600; padding: 28rpx 0 28rpx 24rpx; margin: -28rpx 0; }\n\n/* 白卡片 */\n.card { background: #fff; border-radius: 40rpx; padding: 28rpx; margin-bottom: 20rpx; }\n\n/* 主卡：亮蓝底白字 */\n.hero { background: #2f5bff; color: #fff; border-radius: 48rpx; padding: 32rpx 40rpx 28rpx; position: relative; overflow: hidden; }\n.hero-k { font-size: 26rpx; color: #dfe6ff; }\n.hero-big { font-size: 96rpx; font-weight: 800; line-height: 1; letter-spacing: -3rpx; margin-top: 8rpx; display: flex; align-items: baseline; }\n.hero-unit { font-size: 32rpx; font-weight: 700; letter-spacing: 0; margin-left: 8rpx; }\n.hero-sub { font-size: 26rpx; margin-top: 10rpx; }\n/* 主卡上半：左边连续打卡天数，右边总进度 */\n.hero-top { display: flex; justify-content: space-between; align-items: flex-start; }\n.hero-side { text-align: right; padding-top: 4rpx; }\n.hero-pct { font-size: 48rpx; font-weight: 800; line-height: 1.1; margin-bottom: 4rpx; }\n\n/* 主卡下半：计划时间轴。白色是已过去的日子，半透明白是还要学的，红色是漏学和超期 */\n.tl { position: relative; height: 60rpx; margin-top: 44rpx; }\n.tl-bar { position: absolute; left: 0; right: 0; top: 22rpx; height: 16rpx; border-radius: 8rpx; background: rgba(255, 255, 255, .25); }\n.tl-done { position: absolute; left: 0; top: 22rpx; height: 16rpx; border-radius: 8rpx 0 0 8rpx; background: #fff; }\n.tl-left { position: absolute; top: 22rpx; height: 16rpx; background: rgba(255, 255, 255, .55); }\n.tl-over { position: absolute; top: 22rpx; height: 16rpx; border-radius: 0 8rpx 8rpx 0; background: #ff8a8d; }\n.tl-miss { position: absolute; top: 18rpx; width: 6rpx; height: 24rpx; margin-left: -3rpx; border-radius: 3rpx; background: #ff8a8d; }\n.tl-now { position: absolute; top: 4rpx; width: 4rpx; height: 52rpx; margin-left: -2rpx; border-radius: 2rpx; background: #fff; }\n.tl-fin { position: absolute; top: 14rpx; width: 4rpx; height: 32rpx; margin-left: -2rpx; border-radius: 2rpx; background: #fff; }\n.tl-fin.over { background: #ff8a8d; }\n.tl-exam { position: absolute; top: 8rpx; width: 4rpx; height: 44rpx; margin-left: -4rpx; border-radius: 2rpx; background: #fff; }\n.tl-now-label { position: absolute; top: -32rpx; transform: translateX(-50%); font-size: 22rpx; font-weight: 700; white-space: nowrap; }\n.tl-ticks { position: relative; height: 64rpx; margin-top: 4rpx; font-size: 22rpx; color: #dfe6ff; }\n.tl-tick { position: absolute; top: 0; white-space: nowrap; line-height: 1.4; }\n.tl-tick-k { display: block; color: #fff; font-size: 24rpx; font-weight: 700; }\n.tl-tick-k.over { color: #ffd0d1; }\n\n/* 最近 7 天打卡条 */\n.chain { display: flex; align-items: center; margin-top: 16rpx; }\n.chain-i { width: 28rpx; height: 28rpx; border-radius: 8rpx; margin-right: 10rpx; background: rgba(255, 255, 255, .25); box-sizing: border-box; }\n.chain-i.done { background: #fff; }\n.chain-i.missed { background: transparent; border: 3rpx dashed rgba(255, 255, 255, .8); }\n.chain-i.today { background: transparent; border: 4rpx solid #fff; }\n.chain-i.rest, .chain-i.none { background: rgba(255, 255, 255, .25); }\n.chain-k { font-size: 22rpx; color: #dfe6ff; margin-left: 8rpx; }\n\n/* 提示条 */\n.tip { border-radius: 32rpx; padding: 22rpx 28rpx; font-size: 26rpx; margin-top: 24rpx; }\n.tip.red { background: #fdecec; color: #c4323a; }\n.tip.green { background: #e6f6ef; color: #1f9d6b; font-weight: 600; }\n.tip.blue { background: #eaefff; color: #2f5bff; }\n\n/* 任务 / 资料卡：左侧浅蓝方块 + 标题 + 说明 + 可选进度条 */\n.task { background: #fff; border-radius: 40rpx; padding: 28rpx; display: flex; align-items: center; margin-bottom: 20rpx; }\n.ic { width: 88rpx; height: 88rpx; border-radius: 28rpx; background: #eaefff; color: #2f5bff; font-size: 24rpx; font-weight: 800;\n  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 24rpx; }\n.task-main { flex: 1; min-width: 0; }\n.task-title { font-size: 30rpx; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.task-desc { font-size: 24rpx; color: #636b7c; margin-top: 4rpx; }\n.pg { height: 12rpx; border-radius: 6rpx; background: #eef1f6; margin-top: 16rpx; overflow: hidden; }\n.pg-in { height: 100%; background: #2f5bff; border-radius: 6rpx; }\n\n/* 小数据块：大数字 + 说明 */\n.stats { display: flex; margin: 0 -10rpx; flex-wrap: wrap; }\n.stat { flex: 1; padding: 10rpx; }\n.stat.half { flex: none; width: 50%; }\n.stat-in { background: #fff; border-radius: 40rpx; padding: 28rpx; }\n.stat-v { font-size: 52rpx; font-weight: 800; line-height: 1.2; white-space: nowrap; }\n.stat-v.small { font-size: 34rpx; line-height: 1.84; }\n.stat-v.red { color: #e5484d; }\n.stat-k { font-size: 24rpx; color: #636b7c; margin-top: 4rpx; }\n\n/* 表单卡 */\n.field { background: #fff; border-radius: 40rpx; padding: 0 32rpx; margin-bottom: 20rpx; }\n.cell { display: flex; align-items: center; justify-content: space-between; min-height: 104rpx; border-bottom: 2rpx solid #eef1f6; }\n.cell:last-child { border-bottom: none; }\n.cell-label { color: #636b7c; font-size: 28rpx; flex-shrink: 0; margin-right: 24rpx; }\n.cell-body { flex: 1; display: flex; align-items: center; justify-content: flex-end; font-size: 30rpx; }\n.cell-body input { text-align: right; flex: 1; }\n.cell-body .num-in { flex: none; text-align: center; }\n.num-in { width: 88rpx; height: 64rpx; background: #eef1f6; border-radius: 16rpx; text-align: center; font-size: 30rpx; margin: 0 10rpx; }\n.arrow { color: #b4bac7; margin-left: 16rpx; margin-right: 4rpx; }\n\n/* 底部固定操作栏（避开 iPhone 底部安全区） */\n.bottom-bar {\n  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;\n  background: linear-gradient(rgba(247, 248, 250, 0), #f7f8fa 32rpx);\n  padding: 32rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));\n  display: flex; align-items: center;\n}\n.bottom-bar .grow { flex: 1; font-size: 26rpx; color: #636b7c; }\n\n/* 按钮。小程序 button 默认宽 184px、左右 auto 外边距，用 !important 盖掉 */\n.btn { width: auto !important; height: 104rpx; line-height: 104rpx; border-radius: 52rpx; font-size: 32rpx; font-weight: 700; text-align: center;\n  padding: 0 48rpx !important; margin: 0 !important; }\n.btn::after { border: none; }\n.btn-primary { background: #16213a; color: #fff; }\n.btn-primary[disabled] { background: #c6ccd8 !important; color: #fff !important; }\n.btn-default { background: #fff; color: #16213a; }\n.btn-block { width: 100% !important; }\n.btn-mini { height: 64rpx; line-height: 64rpx; font-size: 26rpx; padding: 0 28rpx !important; border-radius: 32rpx; }\n.btn-ghost { background: #eaefff; color: #2f5bff; }\n.link { color: #2f5bff; font-size: 26rpx; padding: 28rpx 0 28rpx 24rpx; margin: -16rpx 0; }\n\n/* 标签 */\n.tag { display: inline-block; font-size: 22rpx; line-height: 40rpx; padding: 0 14rpx; border-radius: 12rpx; margin-right: 12rpx; font-weight: 600; }\n.tag.blue { background: #eaefff; color: #2f5bff; }\n.tag.navy { background: #16213a; color: #fff; }\n.tag.green { background: #e6f6ef; color: #1f9d6b; }\n.tag.red { background: #fdecec; color: #e5484d; }\n.tag.amber { background: #fff4e0; color: #c27400; }\n\n.empty { text-align: center; color: #636b7c; font-size: 28rpx; padding: 56rpx 0; }\n\n/* ---------- 视觉对齐 ---------- */\n/* 箭头用线条画，几何中心对准文字中线 */\n.chev { display: inline-block; width: 14rpx; height: 14rpx; border: solid currentColor; border-width: 3rpx 3rpx 0 0;\n  transform: rotate(45deg); vertical-align: middle; margin: -4rpx 0 0 8rpx; }\n.chev.left { transform: rotate(-135deg); margin: -4rpx 8rpx 0 4rpx; }\n.chev.big { width: 20rpx; height: 20rpx; border-width: 4rpx 4rpx 0 0; margin: 0; }\n.plus { display: inline-block; position: relative; width: 20rpx; height: 20rpx; vertical-align: middle; margin: -4rpx 8rpx 0 0; }\n.plus::before, .plus::after { content: ''; position: absolute; background: currentColor; border-radius: 2rpx; }\n.plus::before { left: 0; right: 0; top: 8rpx; height: 4rpx; }\n.plus::after { top: 0; bottom: 0; left: 8rpx; width: 4rpx; }\n/* 全角括号自带半个字宽的空白，挤掉外侧空白 */\n.pl { margin-left: -0.5em; }\n.pr { margin-right: -0.5em; }\n\n/* 任务卡上方的状态标签行 */\n.task-tags { display: flex; flex-wrap: wrap; padding: 0 8rpx 16rpx; }\n\n/* ---------- 动效与按压反馈（Emil Kowalski：按下要有回应，状态变化要有过渡，界面动效不超过 300ms） ---------- */\n/* 可点的块：按下轻微缩小；可点的文字：按下变淡。配合 hover-class 使用 */\n.btn, .cal-cell, .opt, .chip, .seg-item, .mat-toggle, .row, .tool, .task-tap {\n  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;\n}\n.press-scale { transform: scale(0.97); }\n.press-fade { opacity: .5; }\n.h2-link, .link, .remove, .up, .crumb { transition: opacity 120ms ease; }\n\n/* 打卡成功：今天那格填满、连续天数往上换一个数，都是一次性的状态提示 */\n@keyframes fill-in { from { transform: scale(0.82); opacity: .4; } to { transform: scale(1); opacity: 1; } }\n@keyframes num-up { from { transform: translateY(24rpx); opacity: 0; } to { transform: translateY(0); opacity: 1; } }\n.chain-i.just { animation: fill-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both; }\n.hero-big .bump { display: inline-block; animation: num-up 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }\n\n/* 打卡后的完成态按钮：保留位置，告诉用户今天已经做完 */\n.btn-done { background: #e6f6ef !important; color: #1f9d6b !important; }\n.task-go { color: #b4bac7; margin: 0 4rpx 0 20rpx; flex-shrink: 0; }\n","pages/calendar/calendar.json":"{ \"navigationBarTitleText\": \"日历\", \"usingComponents\": {} }\n","pages/calendar/calendar.wxml":"<import src=\"../../templates/task.wxml\" />\n\n<view class=\"page\" wx:if=\"{{hasPlan}}\">\n  <view class=\"card cal\">\n    <view class=\"cal-bar\">\n      <text class=\"cal-title\">{{v.title}}</text>\n      <view class=\"cal-year\">\n        <view class=\"cal-nav\" bindtap=\"onPrev\" aria-role=\"button\" aria-label=\"上个月\" hover-class=\"press-fade\" hover-stay-time=\"80\"><view class=\"chev left\"></view></view>\n        <text class=\"num\">{{v.year}}</text>\n        <view class=\"cal-nav\" bindtap=\"onNext\" aria-role=\"button\" aria-label=\"下个月\" hover-class=\"press-fade\" hover-stay-time=\"80\"><view class=\"chev\"></view></view>\n      </view>\n    </view>\n\n    <view class=\"cal-week\">\n      <text wx:for=\"{{['一','二','三','四','五','六','日']}}\" wx:key=\"*this\">{{item}}</text>\n    </view>\n\n    <view class=\"cal-row\" wx:for=\"{{v.rows}}\" wx:for-item=\"row\" wx:key=\"index\">\n      <view wx:for=\"{{row}}\" wx:for-item=\"c\" wx:key=\"date\" class=\"cal-slot\">\n        <view wx:if=\"{{c.inMonth}}\"\n          class=\"cal-cell {{c.status}} {{c.isToday ? 'today' : ''}} {{c.rest ? 'rest' : ''}} {{c.exam ? 'exam' : ''}} {{c.selected ? 'sel' : ''}}\"\n          data-date=\"{{c.date}}\" data-inmonth=\"{{c.inMonth}}\" bindtap=\"onPick\" hover-class=\"press-scale\" hover-stay-time=\"80\">\n          <text class=\"num\">{{c.day}}</text>\n          <text wx:if=\"{{c.exam}}\" class=\"cal-exam\">考试</text>\n          <view wx:if=\"{{c.overdue}}\" class=\"cal-mark\"></view>\n        </view>\n      </view>\n    </view>\n\n    <view class=\"cal-foot\">\n      <view class=\"legend\"><text class=\"lg today\"></text>今日<text class=\"lg done\"></text>已打卡<text class=\"lg todo\"></text>待学<text class=\"lg missed\"></text>漏学<text class=\"lg exam\"></text>考试日<text class=\"lg mark\"></text>超期</view>\n    </view>\n  </view>\n\n  <view class=\"stats\">\n    <view class=\"stat\" wx:for=\"{{v.summary}}\" wx:key=\"k\">\n      <view class=\"stat-in\"><view class=\"stat-v num {{item.red ? 'red' : ''}}\">{{item.v}}</view><view class=\"stat-k\">{{item.k}}</view></view>\n    </view>\n  </view>\n\n  <block wx:if=\"{{v.detail}}\">\n    <view class=\"h2\">\n      <text class=\"h2-title\">{{v.detail.title}}</text>\n      <text class=\"h2-side\">{{v.detail.minutes}}</text>\n    </view>\n    <template wx:if=\"{{v.detail.task}}\" is=\"task\" data=\"{{task: v.detail.task, showPg: false}}\" />\n    <view class=\"card empty\" wx:else>{{v.detail.empty}}</view>\n  </block>\n</view>\n\n<view class=\"page\" wx:else>\n  <view class=\"card empty\">还没有学习计划\n    <view><text class=\"link\" bindtap=\"goCreate\" hover-class=\"press-fade\" hover-stay-time=\"80\">去创建计划<text class=\"chev\"></text></text></view>\n  </view>\n</view>\n","pages/calendar/calendar.wxss":".cal { padding: 32rpx 24rpx 24rpx; }\n.cal-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 8rpx 20rpx; }\n.cal-title { font-size: 40rpx; font-weight: 800; }\n.cal-year { display: flex; align-items: center; font-size: 26rpx; color: #636b7c; }\n.cal-nav { width: 72rpx; height: 72rpx; display: flex; align-items: center; justify-content: center; color: #636b7c; }\n/* 旋转后的箭头尖端偏向一侧，往反方向挪一点才显得居中 */\n.cal-nav .chev { margin: 0 0 0 -6rpx; }\n.cal-nav .chev.left { margin: 0 0 0 6rpx; }\n.cal-week { display: flex; font-size: 22rpx; color: #636b7c; padding: 4rpx 0 12rpx; }\n.cal-week text { flex: 1; text-align: center; }\n.cal-row { display: flex; }\n.cal-slot { flex: 1; padding: 6rpx; }\n/* 方格：没有安排的日期只留数字（颜色只给有计划的日子），已打卡实心蓝，待学浅蓝，漏学红虚线，今天深海军蓝，休息日无底色 */\n.cal-cell { height: 84rpx; border-radius: 24rpx; background: transparent; color: #4b5366; font-size: 26rpx; font-weight: 700;\n  display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }\n.cal-cell.done { background: #2f5bff; color: #fff; }\n.cal-cell.todo { background: #eaefff; color: #2f5bff; }\n.cal-cell.missed { background: #fff; color: #e5484d; border: 3rpx dashed #e5484d; }\n.cal-cell.rest { background: transparent; color: #c2c7d2; }\n/* 考试日：浅红底，数字下面写「考试」；今天正好是考试日时仍按今天显示 */\n.cal-cell.exam { background: #fdecec; color: #e5484d; flex-direction: column; line-height: 1.1; }\n.cal-exam { font-size: 18rpx; font-weight: 700; margin-top: 2rpx; }\n.cal-cell.today { background: #16213a; color: #fff; }\n.cal-cell.sel { box-shadow: 0 0 0 4rpx #fff, 0 0 0 8rpx #16213a; }\n.cal-mark { position: absolute; right: 10rpx; top: 10rpx; width: 12rpx; height: 12rpx; border-radius: 50%; background: #f5a524; }\n.cal-foot { display: flex; align-items: center; justify-content: space-between; padding: 16rpx 8rpx 0; }\n.legend { display: flex; align-items: center; flex-wrap: wrap; font-size: 22rpx; color: #636b7c; }\n.lg { width: 20rpx; height: 20rpx; border-radius: 6rpx; margin: 0 8rpx 0 16rpx; box-sizing: border-box; }\n.lg:first-child { margin-left: 0; }\n.lg.today { background: #16213a; }\n.lg.done { background: #2f5bff; }\n.lg.todo { background: #eaefff; }\n.lg.missed { border: 2rpx dashed #e5484d; }\n.lg.exam { background: #fdecec; }\n.lg.mark { background: #f5a524; border-radius: 50%; width: 12rpx; height: 12rpx; }\n","pages/create/create.json":"{ \"navigationBarTitleText\": \"创建计划\", \"usingComponents\": {} }\n","pages/create/create.wxml":"<!-- 设置项：已有计划时直接放在页面上；还没计划时点「生成学习计划」才在底部面板里出现 -->\n<template name=\"settings\">\n  <view class=\"field\">\n    <view class=\"cell\">\n      <text class=\"cell-label\">计划名称</text>\n      <view class=\"cell-body\"><input value=\"{{name}}\" maxlength=\"20\" placeholder=\"选填\" placeholder-class=\"ph\" bindinput=\"onName\" /></view>\n    </view>\n    <picker mode=\"date\" value=\"{{examDate || minExam}}\" start=\"{{minExam}}\" bindchange=\"onExam\">\n      <view class=\"cell\">\n        <text class=\"cell-label\">考试日期</text>\n        <view class=\"cell-body num\"><text wx:if=\"{{examDate}}\">{{examDate}}</text><text wx:else class=\"ph\">请选择</text><text class=\"chev arrow\"></text></view>\n      </view>\n    </picker>\n    <view class=\"cell\">\n      <text class=\"cell-label\">每天学</text>\n      <view class=\"cell-body\">\n        <input class=\"num-in\" type=\"number\" value=\"{{dailyH}}\" data-field=\"h\" bindinput=\"onDaily\" />时\n        <input class=\"num-in\" type=\"number\" value=\"{{dailyM}}\" data-field=\"m\" bindinput=\"onDaily\" />分\n      </view>\n    </view>\n    <view class=\"cell\">\n      <text class=\"cell-label\">休息日</text>\n      <view class=\"chips\">\n        <view wx:for=\"{{rest}}\" wx:key=\"text\" class=\"chip {{item.on ? 'on' : ''}}\" data-day=\"{{index + 1}}\" bindtap=\"onRest\" hover-class=\"press-scale\" hover-stay-time=\"80\">{{item.text}}</view>\n      </view>\n    </view>\n    <view class=\"cell col\">\n      <text class=\"cell-label\">一天学多份资料时</text>\n      <view class=\"seg {{mode === 'alternate' ? 'right' : ''}} {{mode ? '' : 'none'}}\">\n        <view class=\"seg-thumb\"></view>\n        <view class=\"seg-item {{mode === 'serial' ? 'on' : ''}}\" data-mode=\"serial\" bindtap=\"onMode\" hover-class=\"press-scale\" hover-stay-time=\"80\">学完一份再下一份</view>\n        <view class=\"seg-item {{mode === 'alternate' ? 'on' : ''}}\" data-mode=\"alternate\" bindtap=\"onMode\" hover-class=\"press-scale\" hover-stay-time=\"80\">几份交替着学</view>\n      </view>\n    </view>\n  </view>\n</template>\n\n<view class=\"page page-with-bar\">\n  <view class=\"task-desc\">已备好示例课程，可直接生成计划，也可以调整日期和时长。</view>\n<!-- 1. 资料：只放摘要，增删和手填都去资料页 -->\n  <view class=\"h2\" id=\"materials\"><text class=\"h2-title\">当前学习资料</text></view>\n  <view class=\"card mat-sum\" wx:if=\"{{sum.count}}\" bindtap=\"goMaterials\" hover-class=\"press-scale\" hover-stay-time=\"80\">\n    <view class=\"ic\">资料</view>\n    <view class=\"task-main\">\n      <view class=\"task-title\">{{sum.count}}份资料</view>\n      <view class=\"task-desc {{sum.fill ? 'fail' : ''}}\">{{sum.fill ? sum.fillText : '视频和文件来自示例库'}}</view>\n    </view>\n    <text class=\"mat-sum-go\">管理资料<text class=\"chev\"></text></text>\n  </view>\n  <view class=\"card first\" wx:else>\n    <view class=\"first-title\">还没有学习资料</view>\n    <view class=\"task-desc\">从示例库里选要学的视频和文件，选完回到这里排期</view>\n    <button class=\"btn btn-ghost first-btn\" bindtap=\"goPick\" hover-class=\"press-scale\" hover-stay-time=\"80\">从示例库选择视频和文件</button>\n  </view>\n\n  <!-- 2. 设置 -->\n  <block wx:if=\"{{hasPlan || showSet}}\">\n    <view class=\"h2\"><text class=\"h2-title\">设置</text></view>\n    <template is=\"settings\" data=\"{{name, examDate, minExam, dailyH, dailyM, rest, mode}}\" />\n  </block>\n  <!-- 3. 结果与排期预览 -->\n  <view id=\"result\">\n    <block wx:if=\"{{pv}}\">\n      <view class=\"tip {{pv.result.cls}}\">{{pv.result.text}}</view>\n\n      <block wx:if=\"{{pv.blocks}}\">\n        <view class=\"stats\" style=\"margin-top: 10rpx\">\n          <view class=\"stat half\" wx:for=\"{{pv.blocks}}\" wx:key=\"label\">\n            <view class=\"stat-in\"><view class=\"stat-v small num\">{{item.value}}</view><view class=\"stat-k\">{{item.label}}</view></view>\n          </view>\n        </view>\n\n        <view class=\"card alert\" wx:if=\"{{!pv.feasible && !showDays}}\">\n          <view class=\"alert-title\">{{pv.alert}}</view>\n          <view class=\"task-desc\">没有生成日历。选一种处理方式：</view>\n          <view class=\"opt\" bindtap=\"onLonger\" hover-class=\"press-scale\" hover-stay-time=\"80\">\n            <view class=\"opt-main\">加长每日时长</view>\n            <view class=\"task-desc\">{{pv.requiredDaily ? '改成每天' + pv.requiredDaily + '分钟并重新生成' : '每天10小时也排不下'}}</view>\n          </view>\n          <view class=\"opt\" bindtap=\"onFewer\" hover-class=\"press-scale\" hover-stay-time=\"80\">\n            <view class=\"opt-main\">减少资料</view>\n            <view class=\"task-desc\">去资料页移除几份</view>\n          </view>\n          <view class=\"opt\" bindtap=\"onAccept\" hover-class=\"press-scale\" hover-stay-time=\"80\">\n            <view class=\"opt-main\">接受学不完</view>\n            <view class=\"task-desc\">照常生成，考试日及以后的部分标为「超期」</view>\n          </view>\n        </view>\n\n        <block wx:if=\"{{showDays}}\">\n          <view class=\"h2\"><text class=\"h2-title\">排期预览</text><text class=\"h2-side\">{{pv.days.length}}个学习日</text></view>\n          <block wx:for=\"{{pv.days}}\" wx:key=\"date\">\n            <view class=\"card day\" wx:if=\"{{allDays || index < 14}}\">\n              <view class=\"day-head\">\n                <text class=\"day-date\">{{item.date}}</text>\n                <text wx:if=\"{{item.overdue}}\" class=\"tag amber\">超期</text>\n              </view>\n              <view class=\"day-item\" wx:for=\"{{item.items}}\" wx:for-item=\"it\" wx:key=\"index\">\n                <text class=\"dot-kind\"></text>{{it.brief}}\n              </view>\n            </view>\n          </block>\n          <button wx:if=\"{{!allDays && pv.days.length > 14}}\" class=\"btn btn-default btn-block\" bindtap=\"onAllDays\" hover-class=\"press-scale\" hover-stay-time=\"80\">展开全部{{pv.days.length}}天</button>\n        </block>\n      </block>\n    </block>\n  </view>\n</view>\n\n<!-- 生成成功的结果面板：盖住整页（tabBar 临时收起），点遮罩或「再调整」关闭 -->\n<view wx:if=\"{{sheet}}\" class=\"sheet-wrap {{sheetIn ? 'in' : ''}}\" catchtouchmove=\"noop\">\n  <view class=\"sheet-mask\" bindtap=\"onSheetAdjust\"></view>\n  <view class=\"sheet\" role=\"dialog\" aria-label=\"生成结果\">\n    <view class=\"sheet-grab\"></view>\n    <view class=\"sheet-title {{pv.sheet.over ? 'over' : ''}}\">{{pv.sheet.title}}</view>\n    <view class=\"sheet-sub num\">{{pv.sheet.sub}}</view>\n    <view class=\"sheet-day\" wx:for=\"{{pv.days}}\" wx:key=\"date\" wx:if=\"{{index < 3}}\">\n      <view class=\"sheet-day-date num\">{{item.date}}<text wx:if=\"{{item.overdue}}\" class=\"tag amber sheet-tag\">超期</text></view>\n      <view class=\"day-item\" wx:for=\"{{item.items}}\" wx:for-item=\"it\" wx:key=\"index\"><text class=\"dot-kind\"></text>{{it.brief}}</view>\n    </view>\n    <view class=\"sheet-more\" wx:if=\"{{pv.sheet.more}}\">{{pv.sheet.more}}</view>\n    <view class=\"sheet-btns\">\n      <button class=\"btn btn-default sheet-btn\" bindtap=\"onSheetAdjust\" hover-class=\"press-scale\" hover-stay-time=\"80\">再调整</button>\n      <button class=\"btn btn-primary sheet-btn\" bindtap=\"onSheetGo\" hover-class=\"press-scale\" hover-stay-time=\"80\">去今天要学</button>\n    </view>\n  </view>\n</view>\n\n<!-- 还没计划时的设置面板：填完在这里直接生成 -->\n<view wx:if=\"{{setSheet}}\" class=\"sheet-wrap {{setIn ? 'in' : ''}}\" catchtouchmove=\"noop\">\n  <view class=\"sheet-mask\" bindtap=\"closeSetSheet\"></view>\n  <view class=\"sheet\" role=\"dialog\" aria-label=\"填写计划设置\">\n    <view class=\"sheet-grab\"></view>\n    <view class=\"sheet-title\">设置学习计划</view>\n    <view class=\"sheet-sub\">填好后按考试日期排每天的任务</view>\n    <template is=\"settings\" data=\"{{name, examDate, minExam, dailyH, dailyM, rest, mode}}\" />\n    <view wx:if=\"{{setErr}}\" class=\"set-err\">{{setErr}}</view>\n    <button class=\"btn btn-primary btn-block set-go\" bindtap=\"onSetGo\" hover-class=\"press-scale\" hover-stay-time=\"80\">生成学习计划</button>\n  </view>\n</view>\n\n<view class=\"bottom-bar\">\n  <button class=\"btn btn-primary btn-block\" bindtap=\"onGenerate\" hover-class=\"press-scale\" hover-stay-time=\"80\">{{hasPlan ? '重新生成学习计划' : '生成学习计划'}}</button>\n</view>\n","pages/create/create.wxss":".auth { display: flex; align-items: center; margin-bottom: 0; }\n.auth-main { flex: 1; min-width: 0; }\n.auth-title { font-size: 30rpx; font-weight: 700; }\n\n/* 资料摘要：整卡可点，去资料页管理 */\n.mat-sum { display: flex; align-items: center; margin-bottom: 0; }\n.mat-sum-go { display: flex; align-items: center; flex-shrink: 0; margin-left: 16rpx; font-size: 26rpx; color: #2f5bff; font-weight: 600; }\n.mat-sum-go .chev { margin-left: 8rpx; }\n.task-desc.fail { color: #e5484d; }\n.first { text-align: center; padding: 56rpx 40rpx 44rpx; margin-bottom: 0; }\n.first-title { font-size: 32rpx; font-weight: 800; margin-bottom: 12rpx; }\n.first-btn { margin-top: 32rpx !important; display: inline-block; padding: 0 48rpx !important; }\n\n.cell.col { flex-direction: column; align-items: flex-start; padding: 24rpx 0; }\n.cell.col .cell-label { margin-bottom: 16rpx; }\n.chips { display: flex; }\n.chip { width: 60rpx; height: 60rpx; line-height: 60rpx; text-align: center; font-size: 24rpx; background: #eef1f6; color: #636b7c; border-radius: 20rpx; margin-left: 10rpx; }\n.chip.on { background: #16213a; color: #fff; }\n/* 分段选择：白色滑块在两项之间滑动，确认切换后能看到它移过去 */\n.seg { position: relative; display: flex; width: 100%; background: #eef1f6; border-radius: 24rpx; padding: 6rpx; }\n.seg-thumb { position: absolute; top: 6rpx; bottom: 6rpx; left: 6rpx; width: calc(50% - 6rpx); border-radius: 20rpx; background: #fff;\n  box-shadow: 0 2rpx 8rpx rgba(22, 33, 58, .08); transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); }\n.seg.right .seg-thumb { transform: translateX(100%); }\n.seg.none .seg-thumb { opacity: 0; }\n.ph { color: #a9afbb; }\n.seg-item { position: relative; flex: 1; text-align: center; font-size: 26rpx; height: 72rpx; line-height: 72rpx; border-radius: 20rpx; color: #636b7c;\n  transition: color 160ms ease; }\n.seg-item.on { color: #16213a; font-weight: 700; }\n\n.alert { box-shadow: inset 0 0 0 3rpx #f6c4c6; margin-top: 10rpx; }\n.alert-title { font-size: 32rpx; font-weight: 800; color: #e5484d; margin-bottom: 8rpx; }\n.opt { margin-top: 20rpx; padding: 24rpx 28rpx; border-radius: 28rpx; background: #f7f8fa; }\n.opt-main { font-size: 30rpx; font-weight: 700; }\n\n.day { padding: 28rpx 32rpx; }\n.day-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8rpx; }\n.day-date { font-size: 28rpx; font-weight: 700; }\n.day-item { font-size: 26rpx; color: #636b7c; padding: 6rpx 0; display: flex; align-items: center; }\n.dot-kind { width: 12rpx; height: 12rpx; border-radius: 50%; margin-right: 14rpx; flex-shrink: 0; background: #2f5bff; }\n\n/* ---------- 生成结果面板 ----------\n   滑入用抽屉曲线 320ms，滑出 200ms：用户在等结果时慢一点，关掉时要干脆 */\n.sheet-wrap { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 50; }\n.sheet-mask { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(22, 33, 58, .45); opacity: 0; transition: opacity 200ms ease; }\n.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #f7f8fa; border-radius: 48rpx 48rpx 0 0;\n  padding: 20rpx 32rpx calc(32rpx + env(safe-area-inset-bottom)); transform: translateY(100%);\n  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }\n.sheet-wrap.in .sheet-mask { opacity: 1; }\n.sheet-wrap.in .sheet { transform: translateY(0); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1); }\n.sheet-grab { width: 72rpx; height: 10rpx; border-radius: 5rpx; background: #d5dae3; margin: 0 auto 28rpx; }\n.sheet .field { margin-bottom: 0; }\n.set-err { font-size: 26rpx; color: #e5484d; padding: 20rpx 8rpx 0; }\n.set-go { margin-top: 28rpx !important; }\n.sheet-title { font-size: 40rpx; font-weight: 800; padding: 0 8rpx; }\n.sheet-title.over { color: #e5484d; }\n.sheet-sub { font-size: 26rpx; color: #636b7c; padding: 8rpx 8rpx 24rpx; }\n.sheet-day { background: #fff; border-radius: 32rpx; padding: 24rpx 32rpx; margin-bottom: 16rpx; }\n.sheet-day-date { font-size: 28rpx; font-weight: 700; margin-bottom: 4rpx; display: flex; align-items: center; }\n.sheet-tag { margin-left: 12rpx; }\n.sheet-more { font-size: 24rpx; color: #636b7c; text-align: center; padding: 4rpx 0 8rpx; }\n.sheet-btns { display: flex; margin-top: 20rpx; }\n.sheet-btn { flex: 1; }\n.sheet-btns .sheet-btn + .sheet-btn { margin-left: 20rpx !important; }\n","pages/materials/materials.json":"{ \"navigationBarTitleText\": \"资料\", \"usingComponents\": {} }\n","pages/materials/materials.wxml":"<view class=\"page\">\n  <block wx:if=\"{{cards.length}}\">\n    <view class=\"h2\">\n      <text class=\"h2-title\">当前学习资料{{sum.count}}份</text>\n      <text class=\"h2-link\" bindtap=\"goPick\" hover-class=\"press-fade\" hover-stay-time=\"80\"><text class=\"plus\"></text>从示例库添加</text>\n    </view>\n\n    <!-- 缺时长时先补，补完才提示去排期 -->\n    <view class=\"tip red flat\" wx:if=\"{{sum.fill}}\">{{sum.fillText}}，填好才能排期</view>\n    <view class=\"change\" wx:elif=\"{{changed}}\" bindtap=\"goPlan\" hover-class=\"press-scale\" hover-stay-time=\"80\">\n      <text>{{hasPlan ? '资料有变化，计划还没重排' : '资料选好了，接下来设置考试日期'}}</text>\n      <text class=\"change-go\">{{hasPlan ? '去重新排期' : '去排期'}}<text class=\"chev\"></text></text>\n    </view>\n\n    <view class=\"mat\" wx:for=\"{{cards}}\" wx:key=\"id\">\n      <view class=\"mat-head\">\n        <view class=\"ic\">{{item.kind}}</view>\n        <view class=\"task-main\">\n          <view class=\"task-title\">{{item.title}}</view>\n          <view class=\"task-desc {{item.fill ? 'fail' : ''}}\">{{item.status}}</view>\n          <view class=\"path\">{{item.path}}</view>\n        </view>\n        <text class=\"remove\" data-idx=\"{{item.idx}}\" bindtap=\"onRemove\" hover-class=\"press-fade\" hover-stay-time=\"80\">移除</text>\n      </view>\n\n      <!-- 读到了时长/页数只显示结果；读不到才手填，文件的学习时长按页数估算 -->\n      <view class=\"mat-row\" wx:if=\"{{item.type === 'video' && !item.readOk}}\">\n        <text class=\"mat-label\">视频时长</text>\n        <input class=\"num-in\" type=\"number\" value=\"{{item.h}}\" placeholder=\"0\" data-idx=\"{{item.idx}}\" data-field=\"h\" bindinput=\"onMatInput\" bindblur=\"onMatBlur\" />时\n        <input class=\"num-in\" type=\"number\" value=\"{{item.m}}\" placeholder=\"0\" data-idx=\"{{item.idx}}\" data-field=\"m\" bindinput=\"onMatInput\" bindblur=\"onMatBlur\" />分\n      </view>\n      <view class=\"mat-row\" wx:elif=\"{{item.type !== 'video' && !item.readOk}}\">\n        <text class=\"mat-label\">页数</text>\n        <input class=\"num-in wide\" type=\"number\" value=\"{{item.pages}}\" placeholder=\"0\" data-idx=\"{{item.idx}}\" data-field=\"pages\" bindinput=\"onMatInput\" bindblur=\"onMatBlur\" />页\n      </view>\n    </view>\n    <view class=\"mute foot\">移除只是移出计划，示例库里的文件不会删</view>\n  </block>\n\n  <view class=\"card first\" wx:else>\n    <view class=\"first-title\">还没有学习资料</view>\n    <view class=\"task-desc\">从示例库里选要学的视频和文件，选完就能排期</view>\n    <button class=\"btn btn-primary first-btn\" bindtap=\"goPick\" hover-class=\"press-scale\" hover-stay-time=\"80\">从示例库选择视频和文件</button>\n  </view>\n</view>\n","pages/materials/materials.wxss":".tip.flat { margin: 0 0 20rpx; }\n\n/* 资料改了、计划还没跟上：整条可点，去创建页重新排期 */\n.change { display: flex; align-items: center; justify-content: space-between; min-height: 88rpx; padding: 20rpx 28rpx;\n  margin-bottom: 20rpx; border-radius: 28rpx; background: #eaefff; color: #16213a; font-size: 26rpx; }\n.change-go { display: flex; align-items: center; flex-shrink: 0; margin-left: 16rpx; color: #2f5bff; font-weight: 700; }\n.change-go .chev { margin-left: 8rpx; }\n\n.mat { background: #fff; border-radius: 40rpx; padding: 28rpx; margin-bottom: 20rpx; }\n.mat-head { display: flex; align-items: center; }\n.task-desc.fail { color: #e5484d; }\n.path { font-size: 22rpx; color: #8a92a3; margin-top: 4rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.remove { font-size: 26rpx; color: #636b7c; padding: 24rpx 0 24rpx 24rpx; flex-shrink: 0; }\n.mat-row { display: flex; align-items: center; font-size: 28rpx; color: #636b7c; margin-top: 20rpx; padding-left: 112rpx; }\n.mat-label { width: 180rpx; }\n.num-in.wide { width: 128rpx; }\n.foot { text-align: center; font-size: 24rpx; margin-top: 12rpx; }\n\n.first { text-align: center; padding: 72rpx 40rpx 48rpx; margin-top: 24rpx; }\n.first-title { font-size: 34rpx; font-weight: 800; margin-bottom: 12rpx; }\n.first-btn { margin-top: 36rpx !important; display: inline-block; padding: 0 48rpx !important; }\n","pages/picker/picker.json":"{ \"navigationBarTitleText\": \"从网盘选择资料\", \"usingComponents\": {} }\n","pages/picker/picker.wxml":"<!-- 面包屑就是返回路径：点哪一级回到哪一级，离开选择页用左上角返回 -->\n<view class=\"toolbar\">\n  <scroll-view class=\"crumbs\" scroll-x enable-flex scroll-into-view=\"{{crumbInto}}\">\n    <block wx:for=\"{{crumbs}}\" wx:key=\"path\">\n      <text wx:if=\"{{index > 0}}\" class=\"chev sep\"></text>\n      <text id=\"c{{index}}\" class=\"crumb {{index === crumbs.length - 1 ? 'cur' : ''}}\"\n        data-path=\"{{item.path}}\" bindtap=\"onCrumb\" hover-class=\"press-fade\" hover-stay-time=\"80\">{{item.name}}</text>\n    </block>\n  </scroll-view>\n</view>\n\n<view class=\"list-head\" wx:if=\"{{v.selectableCount}}\">\n  <text class=\"hint\">只显示文件夹、视频和文件</text>\n  <view class=\"all\" bindtap=\"onAll\" hover-class=\"press-fade\" hover-stay-time=\"80\">\n    <text>{{v.allState === 'all' ? '取消全选' : '全选'}}</text>\n  </view>\n</view>\n\n<view class=\"list\">\n  <view wx:for=\"{{v.rows}}\" wx:key=\"path\" class=\"row {{item.checked ? 'on' : ''}} {{item.added ? 'added' : ''}}\"\n    hover-class=\"row-hover\" data-index=\"{{index}}\" bindtap=\"onRow\">\n    <view class=\"ficon {{item.icon}}\">\n      <text wx:if=\"{{item.badge}}\" class=\"badge\">{{item.badge}}</text>\n      <view wx:if=\"{{item.icon === 'video'}}\" class=\"play\"></view>\n    </view>\n    <view class=\"fmain\">\n      <view class=\"fname\">{{item.name}}</view>\n      <view class=\"fmeta num\">{{item.added ? '已加入计划' : item.mtime}}<text wx:if=\"{{!item.isdir && !item.added}}\" class=\"fsize\">{{item.size}}</text></view>\n    </view>\n    <view wx:if=\"{{item.isdir}}\" class=\"go\"><text class=\"chev\"></text></view>\n    <view wx:else class=\"check {{item.checked ? 'all' : 'none'}} {{item.added ? 'dis' : ''}}\"></view>\n  </view>\n  <view class=\"empty\" wx:if=\"{{v.empty}}\">这个文件夹里没有视频或文件</view>\n  <view class=\"empty\" wx:if=\"{{loading}}\">正在读取示例库目录…</view>\n  <view class=\"empty\" wx:if=\"{{error}}\">\n    <view>{{error}}</view>\n    <text class=\"link retry\" bindtap=\"onRetry\" hover-class=\"press-fade\" hover-stay-time=\"80\">重试</text>\n  </view>\n</view>\n\n<view class=\"bottom-bar\">\n  <view class=\"grow\">{{count ? '已选 ' : '未选择文件'}}<text wx:if=\"{{count}}\" class=\"count num\">{{count}}</text>{{count ? ' 个' : ''}}</view>\n  <button class=\"btn btn-primary\" disabled=\"{{!count}}\" bindtap=\"onAdd\" hover-class=\"press-scale\" hover-stay-time=\"80\">添加到计划</button>\n</view>\n","pages/picker/picker.wxss":"/* 照网盘的文件列表：通栏白底、细分隔线、按类型分色的文件图标、右侧圆形勾选 */\npage { background: #fff; padding-bottom: calc(184rpx + env(safe-area-inset-bottom)); }\n.toolbar { display: flex; align-items: center; padding: 0 32rpx; height: 88rpx; position: sticky; top: 0; background: #fff; z-index: 5; }\n.crumbs { flex: 1; white-space: nowrap; display: flex; align-items: center; font-size: 26rpx; color: #636b7c; }\n.crumb { color: #2f5bff; padding: 24rpx 0; }\n.crumb.cur { color: #16213a; font-weight: 600; }\n.chev.sep { color: #c2c7d2; width: 10rpx; height: 10rpx; border-width: 2rpx 2rpx 0 0; margin: 0 14rpx 0 8rpx; align-self: center; flex-shrink: 0; }\n.list-head { display: flex; align-items: center; justify-content: space-between; height: 64rpx; padding: 0 32rpx; background: #f7f8fa; font-size: 24rpx; color: #8a92a3; }\n.all { color: #2f5bff; font-size: 26rpx; padding: 20rpx 0 20rpx 32rpx; }\n\n.list { background: #fff; }\n.row { position: relative; display: flex; align-items: center; height: 136rpx; padding: 0 32rpx; transition: background-color 160ms ease; }\n/* 分隔线从文字起点开始，和网盘一致 */\n.row + .row::before { content: ''; position: absolute; top: 0; left: 136rpx; right: 0; height: 1rpx; background: #eef1f6; }\n.row-hover { background: #f7f8fa; }\n.row.on { background: #f2f6ff; }\n\n.ficon { position: relative; width: 76rpx; height: 76rpx; flex-shrink: 0; margin-right: 28rpx; display: flex; align-items: center; justify-content: center; }\n/* 文件夹：黄色，带折角的页签 */\n.ficon.dir::before { content: ''; position: absolute; left: 4rpx; top: 12rpx; width: 32rpx; height: 14rpx; background: #f5b82e; border-radius: 6rpx 6rpx 0 0; }\n.ficon.dir::after { content: ''; position: absolute; left: 4rpx; right: 4rpx; top: 20rpx; bottom: 10rpx; background: #ffc943; border-radius: 8rpx; }\n/* 文件：竖版纸张，右上角折角，中间写类型 */\n.ficon.pdf, .ficon.word, .ficon.ppt, .ficon.file { width: 60rpx; height: 76rpx; margin: 0 36rpx 0 8rpx; border-radius: 8rpx; overflow: hidden; }\n.ficon.pdf::after, .ficon.word::after, .ficon.ppt::after, .ficon.file::after { content: ''; position: absolute; right: 0; top: 0; width: 18rpx; height: 18rpx;\n  background: rgba(255, 255, 255, .45); border-bottom-left-radius: 6rpx; }\n.ficon.pdf { background: #f4574b; }\n.ficon.word { background: #3f7cf6; }\n.ficon.ppt { background: #f7843a; }\n.ficon.file { background: #8a92a3; }\n.badge { color: #fff; font-size: 18rpx; font-weight: 800; margin-top: 8rpx; }\n.ficon.word .badge, .ficon.ppt .badge { font-size: 28rpx; }\n/* 视频：紫色圆角块里一个播放三角 */\n.ficon.video { background: #7b6cf6; border-radius: 18rpx; }\n.play { width: 0; height: 0; border-left: 22rpx solid #fff; border-top: 14rpx solid transparent; border-bottom: 14rpx solid transparent; margin-left: 6rpx; }\n\n.fmain { flex: 1; min-width: 0; }\n.fname { font-size: 30rpx; color: #16213a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.fmeta { font-size: 22rpx; color: #8a92a3; margin-top: 8rpx; }\n.fsize { margin-left: 24rpx; }\n/* 已加入计划：整行变淡，说明写在第二行 */\n.added .fname { color: #8a92a3; }\n.added .ficon { opacity: .45; }\n\n.check { width: 44rpx; height: 44rpx; border-radius: 50%; border: 3rpx solid #c2c7d2; flex-shrink: 0; margin-left: 16rpx; position: relative; box-sizing: border-box;\n  transition: background-color 150ms ease, border-color 150ms ease; }\n.check.all { background: #2f5bff; border-color: #2f5bff; }\n/* 勾选时对勾从小弹到正常大小，确认点上了 */\n.check.all::after { content: ''; position: absolute; left: 12rpx; top: 5rpx; width: 10rpx; height: 18rpx; border: solid #fff; border-width: 0 4rpx 4rpx 0;\n  transform: rotate(45deg); animation: tick-in 180ms cubic-bezier(0.23, 1, 0.32, 1); }\n@keyframes tick-in { from { transform: rotate(45deg) scale(.4); opacity: 0; } to { transform: rotate(45deg) scale(1); opacity: 1; } }\n.check.dis { background: #eef1f6; border-color: #eef1f6; }\n/* 文件夹箭头放进和勾选框一样宽的格子，右边缘与勾选框对齐 */\n.go { width: 44rpx; margin-left: 16rpx; flex-shrink: 0; display: flex; justify-content: center; color: #c2c7d2; }\n.go .chev { margin: 0 6rpx 0 0; }\n.empty { background: #fff; padding: 72rpx 48rpx; }\n.retry { display: inline-block; margin-top: 8rpx; }\n\n.bottom-bar { background: #fff !important; box-shadow: 0 -1rpx 0 #eef1f6; }\n.bottom-bar .btn { padding: 0 56rpx !important; }\n.count { color: #2f5bff; font-weight: 700; }\n","pages/stats/stats.json":"{ \"navigationBarTitleText\": \"统计\", \"usingComponents\": {} }\n","pages/stats/stats.wxml":"<view class=\"page\">\n  <block wx:if=\"{{v}}\">\n    <view class=\"hero stats-hero\">\n      <view class=\"hero-k\">总进度</view>\n      <view class=\"hero-big num\">{{v.progress}}<text class=\"hero-unit\">%</text></view>\n      <view class=\"hero-sub\">已学 {{v.studied}} · 全部资料 {{v.total}}</view>\n      <view class=\"hero-bar\"><view class=\"hero-bar-in\" style=\"width: {{v.progress}}%\"></view></view>\n    </view>\n\n    <view class=\"stats\" style=\"margin-top: 10rpx\">\n      <view class=\"stat half\" wx:for=\"{{v.blocks}}\" wx:key=\"label\">\n        <view class=\"stat-in\">\n          <view class=\"stat-v num {{item.red ? 'red' : ''}}\" wx:if=\"{{item.parts}}\"><block wx:for=\"{{item.parts}}\" wx:for-item=\"p\" wx:key=\"u\">{{p.n}}<text class=\"stat-unit\">{{p.u}}</text></block></view>\n          <view class=\"stat-v num {{item.red ? 'red' : ''}}\" wx:else>{{item.v}}<text class=\"stat-unit\">{{item.unit}}</text></view>\n          <view class=\"stat-k\">{{item.label}}</view>\n        </view>\n      </view>\n    </view>\n  </block>\n  <view class=\"card empty\" wx:else>还没有学习计划</view>\n\n</view>\n","pages/stats/stats.wxss":".stats-hero { padding-bottom: 44rpx; }\n.hero-bar { height: 16rpx; border-radius: 8rpx; background: rgba(255, 255, 255, .28); margin-top: 28rpx; overflow: hidden; }\n.hero-bar-in { height: 100%; background: #fff; border-radius: 8rpx; }\n.stat-unit { font-size: 26rpx; font-weight: 700; margin: 0 8rpx 0 6rpx; }\n.formula { font-size: 22rpx; color: #636b7c; padding: 12rpx 8rpx 0; line-height: 1.6; }\n.logs { padding: 8rpx 28rpx; }\n.log { padding: 22rpx 0; border-top: 2rpx solid #eef1f6; font-size: 26rpx; }\n.log:first-child { border-top: none; }\n.log-date { display: block; font-weight: 700; margin-bottom: 4rpx; }\n.log-text { flex: 1; color: #16213a; }\n.log-tag { margin: 0 0 0 12rpx; }\n.tools { display: flex; margin-top: 24rpx; }\n.tool { flex: 1; font-size: 28rpx !important; height: 88rpx !important; line-height: 88rpx !important; padding: 0 !important; }\n.tool + .tool { margin-left: 20rpx !important; }\n","pages/study/study.json":"{ \"navigationBarTitleText\": \"学习\", \"usingComponents\": {} }\n","pages/study/study.wxml":"<view class=\"page page-with-bar\" wx:if=\"{{s}}\">\n  <!-- 播放区：小程序里暂时不能直接播放示例库文件，先占位，点了提示去示例库 App 打开 -->\n  <view class=\"stage {{s.video ? 'video' : 'doc'}}\" bindtap=\"onPlay\" hover-class=\"press-scale\" hover-stay-time=\"80\" aria-role=\"button\" aria-label=\"{{s.video ? '播放视频' : '翻看文件'}}\">\n    <block wx:if=\"{{s.video}}\">\n      <view class=\"play\"><view class=\"play-tri\"></view></view>\n      <text class=\"stage-k num\">从第{{s.from}}分钟开始</text>\n    </block>\n    <block wx:else>\n      <view class=\"paper\">\n        <text class=\"paper-no num\">{{s.from}}</text>\n        <text class=\"paper-k\">第{{s.from}}页</text>\n      </view>\n      <text class=\"stage-k dark num\">共{{s.total}}页</text>\n    </block>\n  </view>\n  <view class=\"open-note\" wx:if=\"{{fileMissing}}\" style=\"color:#c9372c\">示例库里已找不到该文件（可能被移动或删除），可去「资料」页调整</view>\n  <view class=\"open-note\" wx:else>暂时不能在小程序里{{s.video ? '播放' : '翻看'}}，体验版仅演示排期与打卡</view>\n\n  <view class=\"head\">\n    <text class=\"tag blue\">{{s.kind}}</text>\n    <view class=\"title\">{{s.title}}</view>\n    <view class=\"sub num\">{{s.dayText}} · 这次学{{s.range}} · 约{{s.minutes}}分</view>\n  </view>\n\n  <!-- 这一段在整份资料里的位置：浅蓝是之前学过的，亮蓝是这次 -->\n  <view class=\"card\">\n    <view class=\"seg-title\">在整份资料里的位置</view>\n    <view class=\"seg\">\n      <view class=\"seg-was\" style=\"width: {{s.wasPct}}%\"></view>\n      <view class=\"seg-now\" style=\"left: {{s.wasPct}}%; width: {{s.segPct}}%\"></view>\n    </view>\n    <view class=\"seg-foot num\">\n      <text>{{s.video ? '0分钟' : '第1页'}}</text>\n      <text>{{s.video ? '共' + s.totalText : '共' + s.totalText}}</text>\n    </view>\n    <view class=\"path\">{{s.path}}</view>\n  </view>\n</view>\n\n<view class=\"page\" wx:else>\n  <view class=\"card empty\">这段任务已经不在计划里了</view>\n</view>\n\n<view class=\"bottom-bar\">\n  <button class=\"btn btn-primary btn-block\" bindtap=\"onBack\" hover-class=\"press-scale\" hover-stay-time=\"80\">返回</button>\n</view>\n","pages/study/study.wxss":".stage { border-radius: 40rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }\n.stage.video { background: #16213a; height: 388rpx; }\n.stage.doc { background: #eef1f6; height: 520rpx; }\n.play { width: 120rpx; height: 120rpx; border-radius: 50%; background: rgba(255, 255, 255, .14); display: flex; align-items: center; justify-content: center; }\n/* 三角形的视觉重心在左侧三分之一处，往右挪一点才显得居中 */\n.play-tri { width: 0; height: 0; border-left: 40rpx solid #fff; border-top: 24rpx solid transparent; border-bottom: 24rpx solid transparent; margin-left: 10rpx; }\n.stage-k { position: absolute; left: 32rpx; bottom: 24rpx; font-size: 24rpx; color: #dfe6ff; }\n.stage-k.dark { color: #636b7c; }\n.paper { width: 300rpx; height: 400rpx; background: #fff; border-radius: 12rpx; box-shadow: 0 8rpx 24rpx rgba(22, 33, 58, .08);\n  display: flex; flex-direction: column; align-items: center; justify-content: center; }\n.paper-no { font-size: 96rpx; font-weight: 800; line-height: 1; }\n.paper-k { font-size: 24rpx; color: #636b7c; margin-top: 12rpx; }\n.open-note { font-size: 24rpx; color: #636b7c; text-align: center; padding: 20rpx 0 4rpx; }\n\n.head { padding: 28rpx 8rpx 24rpx; }\n.title { font-size: 40rpx; font-weight: 800; line-height: 1.3; margin-top: 12rpx; }\n.sub { font-size: 26rpx; color: #636b7c; margin-top: 8rpx; }\n\n.seg-title { font-size: 28rpx; font-weight: 700; }\n.seg { position: relative; height: 24rpx; border-radius: 12rpx; background: #eef1f6; margin-top: 24rpx; overflow: hidden; }\n.seg-was { position: absolute; left: 0; top: 0; bottom: 0; background: #c9d4ff; }\n.seg-now { position: absolute; top: 0; bottom: 0; background: #2f5bff; border-radius: 12rpx; }\n.seg-foot { display: flex; justify-content: space-between; font-size: 22rpx; color: #636b7c; margin-top: 12rpx; }\n.path { font-size: 22rpx; color: #8a92a3; margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid #eef1f6; word-break: break-all; }\n","pages/today/today.json":"{ \"navigationBarTitleText\": \"今日\", \"usingComponents\": {} }\n","pages/today/today.wxml":"<import src=\"../../templates/task.wxml\" />\n\n<view class=\"page {{v.task ? 'page-with-bar' : ''}}\">\n  <!-- 示例库同步出问题时的提示条：断网/服务没开 → 改动先存本机；授权失效 → 去重新连接 -->\n  <view class=\"sync {{sync}}\" wx:if=\"{{sync}}\" role=\"status\">\n    <view class=\"sync-text\">{{sync === 'auth' ? '示例库授权已失效，改动先存在这台设备上' : '连不上示例库，改动先存在这台设备上'}}</view>\n    <text class=\"sync-act\" bindtap=\"onSyncAct\" hover-class=\"press-fade\" hover-stay-time=\"80\">{{sync === 'auth' ? '去连接' : '重试'}}</text>\n  </view>\n\n  <block wx:if=\"{{hasPlan}}\">\n    <!-- 主卡：上半是连续打卡天数和总进度，下半是从开始到考试的计划时间轴 -->\n    <view class=\"hero\">\n      <view class=\"hero-top\">\n        <view>\n          <view class=\"hero-k\">已连续打卡</view>\n          <view class=\"hero-big num\"><text class=\"{{just ? 'bump' : ''}}\">{{v.streak}}</text><text class=\"hero-unit\">天</text></view>\n        </view>\n        <view class=\"hero-side\">\n          <view class=\"hero-pct num\">{{v.progress}}%</view>\n          <view class=\"hero-k\">{{v.side}}</view>\n        </view>\n      </view>\n\n      <view class=\"tl\">\n        <text class=\"tl-now-label\" style=\"left: {{v.timeline.todayLabel}}%\">今天</text>\n        <view class=\"tl-bar\"></view>\n        <view class=\"tl-done\" style=\"width: {{v.timeline.today}}%\"></view>\n        <view class=\"tl-left\" style=\"left: {{v.timeline.today}}%; width: {{v.timeline.leftW}}%\"></view>\n        <view wx:if=\"{{v.timeline.over}}\" class=\"tl-over\" style=\"left: {{v.timeline.exam}}%; width: {{v.timeline.overW}}%\"></view>\n        <view wx:for=\"{{v.timeline.misses}}\" wx:key=\"*this\" class=\"tl-miss\" style=\"left: {{item}}%\"></view>\n        <view class=\"tl-now\" style=\"left: {{v.timeline.today}}%\"></view>\n        <view class=\"tl-fin {{v.timeline.over ? 'over' : ''}}\" style=\"left: {{v.timeline.finish}}%\"></view>\n        <view class=\"tl-exam\" style=\"left: {{v.timeline.exam}}%\"></view>\n      </view>\n      <!-- 标签用 translateX(-X%)：在最左端左对齐、最右端右对齐，中间居中，不会超出卡片 -->\n      <view class=\"tl-ticks num\">\n        <view class=\"tl-tick\" style=\"left: 0\">{{v.timeline.startText}}<text class=\"tl-tick-k\">开始</text></view>\n        <view class=\"tl-tick\" style=\"left: {{v.timeline.finLabel}}%; transform: translateX(-{{v.timeline.finLabel}}%)\">{{v.timeline.finText}}<text class=\"tl-tick-k {{v.timeline.over ? 'over' : ''}}\">预计学完</text></view>\n        <view class=\"tl-tick\" style=\"left: {{v.timeline.examLabel}}%; transform: translateX(-{{v.timeline.examLabel}}%)\">{{v.timeline.examText}}<text class=\"tl-tick-k\">考试</text></view>\n      </view>\n\n      <view class=\"chain\">\n        <view wx:for=\"{{v.week}}\" wx:key=\"date\" class=\"chain-i {{item.state}} {{just && index === 6 ? 'just' : ''}}\"></view>\n        <text class=\"chain-k\">最近7天</text>\n      </view>\n    </view>\n\n    <!-- 全部学完 / 考试日已过：比顺延提示优先，给下一步 -->\n    <view class=\"state-card\" wx:if=\"{{v.finished || v.examPassed}}\">\n      <view class=\"state-title\">{{v.finished ? v.finished.title : v.examPassed.title}}</view>\n      <view class=\"state-text\">{{v.finished ? v.finished.text : v.examPassed.text}}</view>\n      <view class=\"state-btn\" bindtap=\"goCreate\" hover-class=\"press-scale\" hover-stay-time=\"80\">{{v.finished ? '再建一个计划' : '改考试日期'}}</view>\n    </view>\n\n    <!-- 漏学顺延：告诉用户发生了什么，并给下一步——直接打开今天的任务 -->\n    <view class=\"notice {{noticeOut ? 'out' : ''}}\" wx:if=\"{{v.notice}}\" role=\"status\">\n      <view class=\"notice-row\">\n        <view class=\"notice-ic {{v.notice.over ? 'over' : ''}}\"><image class=\"notice-ic-img\" src=\"{{v.notice.over ? '/images/rollover-over.png' : '/images/rollover.png'}}\" mode=\"aspectFit\" /></view>\n        <view class=\"notice-main\">\n          <view class=\"notice-title\">{{v.notice.title}}</view>\n          <view class=\"notice-text {{v.notice.over ? 'over' : ''}}\">{{v.notice.text}}</view>\n        </view>\n      </view>\n      <view class=\"notice-btns\">\n        <view class=\"notice-btn ghost\" bindtap=\"onNoticeOk\" hover-class=\"press-scale\" hover-stay-time=\"80\">知道了</view>\n        <view wx:if=\"{{v.task}}\" class=\"notice-btn go\" bindtap=\"onNoticeGo\" hover-class=\"press-scale\" hover-stay-time=\"80\">打开今天的任务</view>\n      </view>\n    </view>\n\n    <block wx:if=\"{{!v.finished}}\">\n    <view class=\"h2\">\n      <text class=\"h2-title\">今天要学</text>\n      <text class=\"h2-side\" wx:if=\"{{v.task}}\">共{{v.task.minutes}}</text>\n    </view>\n    <template wx:if=\"{{v.task}}\" is=\"task\" data=\"{{task: v.task, showPg: true}}\" />\n    <view class=\"card empty\" wx:else>{{v.rest ? '今天是休息日，没有安排任务噢～' : '今天没有安排任务'}}</view>\n    </block>\n  </block>\n\n  <view class=\"card empty-plan\" wx:else>\n    <view class=\"empty-title\">{{connected ? '还没有学习计划' : '先连接示例库'}}</view>\n    <view class=\"mute\">{{connected ? '从示例库选好资料，填上考试日期，系统帮你排好每天学什么' : '学习资料从示例库里选，计划也保存在示例库里，换设备也能接着学'}}</view>\n    <button class=\"btn btn-primary empty-btn\" bindtap=\"goCreate\" hover-class=\"press-scale\" hover-stay-time=\"80\">{{connected ? '去创建计划' : '去连接示例库'}}</button>\n  </view>\n</view>\n\n<!-- 打卡后按钮不消失，变成完成态，告诉用户今天已经做完 -->\n<view class=\"bottom-bar\" wx:if=\"{{v.task}}\">\n  <!-- 波纹从手指按下的位置长出来，手指移动时跟着走，松手后淡出 -->\n  <button wx:if=\"{{v.canCheck}}\" id=\"checkBtn\" class=\"btn btn-primary btn-block ripple-host\" hover-class=\"press-scale\" hover-stay-time=\"80\"\n    bindtap=\"onCheckIn\">\n    <view wx:for=\"{{ripples}}\" wx:key=\"id\" class=\"ripple {{item.grow ? 'grow' : ''}} {{item.out ? 'out' : ''}}\"\n      style=\"left: {{item.x}}px; top: {{item.y}}px; width: {{item.d}}px; height: {{item.d}}px; margin: -{{item.d / 2}}px 0 0 -{{item.d / 2}}px\"></view>\n    <text class=\"ripple-label\">完成今日任务</text>\n  </button>\n  <button wx:else class=\"btn btn-done btn-block\" disabled=\"{{true}}\">今天已打卡，明天继续</button>\n</view>\n","pages/today/today.wxss":".empty-plan { text-align: center; padding: 80rpx 40rpx; margin-top: 40rpx; }\n.empty-title { font-size: 34rpx; font-weight: 800; margin-bottom: 12rpx; }\n.empty-btn { margin-top: 48rpx !important; display: inline-block; }\n/* 同步提示条：一行字 + 右侧操作，断网用中性灰，授权失效用浅红 */\n.sync { display: flex; align-items: center; border-radius: 24rpx; padding: 20rpx 28rpx; margin-bottom: 20rpx; font-size: 26rpx; background: #eef1f6; color: #4b5363; }\n.sync.auth { background: #fdecec; color: #c4323a; }\n.sync-text { flex: 1; min-width: 0; }\n.sync-act { flex-shrink: 0; font-weight: 700; color: #2f5bff; padding: 20rpx 28rpx; margin: -20rpx -28rpx -20rpx 12rpx; }\n/* 全部学完 / 考试日已过 */\n.state-card { background: #fff; border-radius: 32rpx; padding: 36rpx 32rpx 32rpx; margin-top: 24rpx; animation: notice-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }\n.state-title { font-size: 34rpx; font-weight: 800; }\n.state-text { font-size: 26rpx; color: #636b7c; line-height: 1.55; margin-top: 8rpx; }\n.state-btn { margin-top: 28rpx; height: 80rpx; line-height: 80rpx; border-radius: 24rpx; text-align: center; font-size: 27rpx; font-weight: 700; background: #2f5bff; color: #fff; }\n\n/* 漏学顺延提示：白卡 + 一句标题 + 下一步。出现时轻轻上浮 260ms，点「知道了」淡出 180ms 再收起 */\n.notice { background: #fff; border-radius: 32rpx; padding: 32rpx; margin-top: 24rpx;\n  animation: notice-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;\n  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.23, 1, 0.32, 1); }\n.notice.out { opacity: 0; transform: translateY(-12rpx); }\n@keyframes notice-in { from { opacity: 0; transform: translateY(16rpx); } to { opacity: 1; transform: translateY(0); } }\n.notice-row { display: flex; align-items: flex-start; }\n.notice-ic { width: 72rpx; height: 72rpx; border-radius: 20rpx; background: #eaefff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-right: 22rpx; }\n.notice-ic.over { background: #fdecec; }\n.notice-ic-img { width: 44rpx; height: 44rpx; }\n.notice-main { flex: 1; min-width: 0; }\n.notice-title { font-size: 30rpx; font-weight: 800; line-height: 1.4; }\n.notice-text { font-size: 26rpx; color: #636b7c; line-height: 1.55; margin-top: 4rpx; }\n.notice-text.over { color: #c4323a; }\n.notice-btns { display: flex; margin-top: 28rpx; }\n.notice-btn { flex: 1; height: 80rpx; line-height: 80rpx; border-radius: 24rpx; text-align: center; font-size: 27rpx; font-weight: 700; }\n.notice-btn + .notice-btn { margin-left: 18rpx; }\n.notice-btn.ghost { background: #f1f3f7; color: #4b5363; }\n.notice-btn.go { background: #2f5bff; color: #fff; }\n\n/* 打卡按钮波纹：放大用 ease-out 450ms，跟手移动 90ms，松手淡出 300ms */\n.ripple-host { position: relative; overflow: hidden; }\n.ripple { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .32) 0, rgba(255, 255, 255, .18) 45%, rgba(255, 255, 255, 0) 70%); pointer-events: none;\n  transform: scale(0.1); opacity: 1;\n  transition: transform 450ms cubic-bezier(0.23, 1, 0.32, 1), opacity 300ms ease, left 90ms ease-out, top 90ms ease-out; }\n.ripple.grow { transform: scale(1); }\n.ripple.out { opacity: 0; }\n.ripple-label { position: relative; }\n","sitemap.json":"{\n  \"desc\": \"学习计划为个人工具，不需要被搜索收录\",\n  \"rules\": [{ \"action\": \"disallow\", \"page\": \"*\" }]\n}\n","templates/task.wxml":"<!-- 一天的任务：状态标签 + 每份资料一张卡（带这份资料学到哪儿的进度条） -->\n<template name=\"task\">\n  <view class=\"task-tags\" wx:if=\"{{task.status !== 'todo' || task.makeup || task.overdue}}\">\n    <text class=\"tag {{task.statusCls}}\">{{task.statusText}}</text>\n    <text wx:if=\"{{task.makeup}}\" class=\"tag red\">{{task.makeup}}</text>\n    <text wx:if=\"{{task.overdue}}\" class=\"tag amber\">超过考试日期</text>\n  </view>\n  <view class=\"task task-tap\" wx:for=\"{{task.items}}\" wx:key=\"index\" data-date=\"{{task.date}}\" data-idx=\"{{index}}\" bindtap=\"onOpenStudy\" aria-role=\"button\" hover-class=\"press-scale\" hover-stay-time=\"80\">\n    <view class=\"ic\">{{item.kind}}</view>\n    <view class=\"task-main\">\n      <view class=\"task-title\">{{item.title}}</view>\n      <view class=\"task-desc\">{{item.desc}}</view>\n      <view class=\"pg\" wx:if=\"{{showPg}}\"><view class=\"pg-in\" style=\"width: {{item.pct}}%\"></view></view>\n    </view>\n    <text class=\"chev task-go\"></text>\n  </view>\n</template>\n"},"images":{"images/calendar-on.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAAFNElEQVR4nO2cS6hcRRCGvzNz5+LjqlFcKggqKvgCjSsVF+Jr40oRIwpBQRDB6M6ILrJP9oILXQQhG1eKom7iQoNLQXwhKmpQUUN8YO7MaWmpguJwZu6cPn0e7e0fDn3vzNRU99/VXd3VXVPcsM+R0Q6TlvIZmcQ4yCRGQCYxAjKJEZBJjIAN+kGx5HWXmI5BSXT/Ex2DkrgFzKShhSlPA/OEdAxC4gQogaPArfL3xDTwfuA4MAUWI9YxCku8ALiw5vVZYjoG9c5zsQwtF1K6xHQMSmKx5ElNRy/Duaj5f1VDYjS4jQ43FhIn8ujwsVjsUFk7BEPRRse08h2DkDiVCniP6LFHSu1xXWrMdnAG6mFD0FSHkn3akKfePMgyi8CgrA6NErgWeAy4Hbiy5nNewXlLOuwPYNt8LrQuITp+BD4CXgfekdeCOjOERLUyL/gS8DywSdrwRD4F/BpCZMhwViUvA0+Y+WayYoIf497ZSTu83EPA5cC9QmSjkTEJnANfFALPmM5Y9V1uyRMTTXVMpN5TacdescjGK4UmJKoHvgY4KH/PjELt1VQe65E3Zd68E3hU2qKeO+pw1mH8uJA3r8yPE3n/VEtH0SW0XmcBZ5v9tfXQfm58rUn9m5C4kM/fYUjDbPjfBZ4FfuhruxUIT9q5wAF5tP7aHj/SLgG+XdfJrOudtQcvAr6S9aANOf0DXAd8SVr4FLjaEKmlH9bvrRv5aepYqhbmhMi/gJ9MjxYjfzak/M60w6LzJU4dCvkudS5jHcpVkmZjC0AUxgrHTmKbbWZnJDrZi0arWMfQes7HQGIh5fninTs9y+gAN8aIq8ayxA3gNtJFaCwz+py4ID2s2u8PQuKUXYqYJJakhzbHEp2QOGGXoi2JTnrSL28ekTKldeJh8dC63RvUEreBNxNc4vwsZatOj7nt2wP8lpgljm7bt5BnGYk29rguupLRowGXkjOYmgjQdE2P2JdMMiQugHNkyNcd8g8pM3oSC9HxAvCZBHRfAS5esUbrSyaJq3VTsQZ/Ln3IvL5fwu/+eJKKtfQlk4QlFtIwfyvhaeN0nCyH7gJurpyq9SWT3HDekFM11WWH1tbAMqMn0UnP/w68YYbctjT4C7kHU5g9d18ySVliKeVzwFvSKL+4/QTYB/xZs6bsSyYZx+Kk/AW4D7hFznuPm4P/ciCZ5C6+F1KeaHBQ1JdMMiQ6KdU7lms0rC+ZpFIwQo8P+pJJJpBaBOwc+pJphRyAiIAcgIiAHICIgByAiIAcgIiAHICIgByAGBmJRYIBiGIox+J2SKypHuxXAwMfmDSxumBCHzJ2Pq2D65JEvVZcVTiT1525dkxljjqx5GpyHbqUUat0cq+yNS9NhrNX/jdwsmIBpXjHg5JUMzeb/1J6296McDWfKXuU0azYh4Gbarz9GUkj0e/YEesyrhO4J/FDySbV+ytTef8ZWZN9bxJrxootSUOzUIv9RhzS2s4oZE58VVK3LApReJU8KcBmU2HS7I4a7z7vIqPKW937wDHgATH9TXm/mpQ9dtjF91wI/Bo4YvIY6cISdQg/CVwmQ2LbJAGldEdRnYtaoL+M9aDkJjaajkIyqpCc4HuAt6UCGnYqE3o0aOHr/zlwN/CxtKXzjCq1RiVyv2SeXi/rs1QwF/KOyRA+FforTqG/AfGfrJROykuBK0gHJ4VE+2MaZd+hMHswVEqyoSYcpgStfzlkPHERMydkIMfSCrs9BSMKUlqSjBaZxAjIJEZAJjECMokRkEmMgExiBGQSaY9/AS+UY33iUnVfAAAAAElFTkSuQmCC","images/calendar.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAAFO0lEQVR4nO2cSYhkRRCGv6ylcWnHETwqiDq4ICI4elLxIG4XT4qoKA4Kiggut2nRw9z15kFQ0IMIc/GkKOJlPOjg0YsboqIOKqPD4MJ01UtJiIDg8aq73nv5lrTzhySrqyoqMv8XmZEZmdFu68irZLTDpKV8RiYxDjKJEZBJjIBMYgRkEiNgRj9wK973iekYlET/P9ExKImbwFw66kx9GlgkpGMQEidAAbwN3CSvJ6aD9wDHgCmwHLGOUVji+cAFFe/PE9MxqHdeiGVovZTaJ6ZjUBLdipKajl6Gs6v4e6eOxOhwGx1+LCROpOjwsVju0lg7BJuijY5p6TcGIXEqDQgeMWC/1PrEdakx38UZqIdtgro6lOzThjz15r5PEnVoLIFrgEeAW4ADFd8LDTuv9OR1Lg7Lkm3zvaZtaaLjF+Az4B3gQyNT9EGiWllQ9hJwGNig+QK5a6zSEazzauBRIfIp4GQTIpuQqEpeAx43881khwl+jHtnL/0IcvcDlwF3CZG1Rsak4Rz4ohB4xjyMnX7LrygxUVfHRNo9lX7cIBZZe6VQh0T1wFcBW/J6XhreLqFiPfKGzJu3AQ9LX3RujTqcdRg/JuQtDIHefH6qpaPoEtqus4Czzf7aeugwN75Vp/11SFzK9281pGE2/B8BzwE/97XdaohA2rnAs1K0/dqfMNIuAn5Y18nMaj7BfcClpTnDAf8CTwLfkAZOygMPjuRKQ2QhBB8QEl0XjqVsYV4U/Q38ap6oG3mZSf2j6YdF50ucKjj5LXUuYx3KZZLmYwtAOGOFYyexzTazMxK97EWjNaxjaDsXYyDRSb1PvHOnZxkd4LoYcdVYljgDbiZdNI1lRp8Tl6SHnfb7g5A4ZY8iJokF6aHNsUQnJE7Yo2hLopcnGZY3D0md0jrxZfHQuu0b1BK3gfcSXOL8JnWrhx5z27cf+CMxSxzdtm8pZRWJNva4LrqS0aMBn5IzmJoI0HRNj9iXTDIkLoFzZMhXHfIPKTN6Ep3oeAH4EvgWeB24cIc1Wl8ySVytm4o1hHPpI+b9QxJ+D1FlStbSl0wSluikY+FWwtPG6XhZDt0OHCydqvUlk9xwnsmpmuqyQ2tzYJnRk+jlyf8JvGuG3LZ0+Gu5B+PMnrsvmaQssZD6eeB96VRY3H4BPAj8VbGm7EsmGcfipf4duBu4UY4jj5mD/2IgmeQuvjupj9c4KOpLJhkSvdTqHYs1OtaXTFIpGE2PD/qSSSaQ6hrsHPqSaYUcgIiAHICIgByAiIAcgIiAHICIgByAiIAcgBgZiS7BAIQbyrH4XRJrygf75cDAJyZNrCqY0IeMnU+r4LskUa8VlxXO5X1vrh1TmqOOr7iaXIUuZdQq9SJ/a17qDOeg/B/gRMkCCvGOW5JUszCb/0Ketr0Z4Su+U/Qoo1mxDwDXV3j7M5JGor+xK9ZlXCfwQOKnkqKg91em8vkzsib7ySTWjBWbkoZmoRb7vTiktZ1RkznxTUndsnCi8AopKcBmU2HS7DS1d7bu3aK6GVXB6j4GjgL3iulvyOflpOyxwy6+F0Lgd8ArJo+RLixRh/ATwCUyJLZNElBKdxTVuagFhstY90luYq3pqElGlaZ13Ql8IA3QsFORUNGgRWj/V8AdwOfSl84zqtQalchDknl6razPUsFCyDsqQ/hU0//i1DSKY9deb0i5GLicdHBCSLT/TGPZdyjMHgwVkmyoCYcpQdtfDBlPXMbMCRnIsbTCXk/BiIKUliSjRSYxAjKJEZBJjIBMYgRkEiMgkxgBmUTa4z8GX1wTO+dBDAAAAABJRU5ErkJggg==","images/create-on.png":"data:image/png;base64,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","images/create.png":"data:image/png;base64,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","images/logo.png":"data:image/png;base64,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","images/materials-on.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAAESklEQVR4nO2bv6tURxTHP3M3LzGFUQn+IBiEoLVFGrsgREUrOxFNIWlESBPEUjSpUkSTf8BGK8FWkqiQKFiKYIqIgRADISJozEMS8e3eMHBOmCz73t6799y3d67nA8O+3bd3Zuc7Z86Zn2HnkRKnGUXD5x0X0QYX0QAX0QAX0QAX0QAX0QAX0QAX0QAX0QAX0QAX0QAX0QAX0QAX0QAX0YDXDPII9INytUWMwg2AYZPCO8ZA6jJaDRFVvCV5v0EKz9Ei1QAWpU5p/VoTsZACNgEngP3A9kwFTIX8A7gNfA38KPWp3MNCjY2qQkx9H3ABeIf+8RI4JWKqwZhZopr4HuAb+WxJCgrkj/rCWM/zwHrgTNWuXWWIE6SAt4GLUuBQGqCwqcP/yloptUUh9QlijaeBD6SegyoPV/lOFO4TYPOEjINhmkZoKalPC0nvOpPUvXF3Hsn3Dq4Qhf+iOS+AtcCaCf/Tcv9M3jdFxYvlvZl8rsLtArYCD5N4MJOIWtBbwLakpbQS/wC7gTvTCloBfW4n8B3wRlK2+t74Oz8HzsnftYYgU+q3DvgW2CG/Q3/PGvns4bReUjWwlGOtr5kOgM9mr8N/ecW835sw5lTfe138VBs8AX4RwcYtfLQa077Xgb3YoY0VEqt4BBxNesEs1r4c2qtiPeY6dx5iQ+rUdQSwAHwkQtaeSdQY2jTysRZDlIFRUiu7KfkuSIS8ZuwHzbGwxJFBHppPkKFU9E+HgbMirs7TeytiYZBHms8W4IokjH1gp0RU578oTn+x7qR9Be42WZbK0RJfAle73t26LmKQyfpTQ0tsHC1XG6shztBQxOzwjSoDXEQDXEQDXMSOBJZcGmh8JSoLEUe8IliLGKS14wr1JXmd9560Lql9KrMh6+W01ixxATjQsqXXZaO8mjdoW5UsZT9kQ4csMU5RW6FNSxkkCwnzFDFd7CXHwDLqgIjq/8rcRAwSVLowzCnaNhjrjMtkH/rDjgWWGJlbGXq1Vckl4BbdpMwtsHSJ1tYp2xRxyCtCFxx/9riIBriIBriIHRExkDeNT+HWic6ThgelROH0IFJODGRhYrl989JSRL38M17AgkzvnpEnOnuJe+dMsMhK+lT5Usz4b+CxnJgtk3N9a4EfgF8ztUSkTu+PuTc9AP+7vC+biFiKBUYRv5eLP2n3RU64xtQX9HTaz8CD5MBpI0vUVvgSOJZ8FnI99rHMeqOyJCdnvxBrnHq4tOrtgZjRT8BJuSyjmRY9GSbpTqAKeEXu7FQ6nVs1sGgX/kpO28cTrH3a1SvEIqOAl4HjdbZYixl8xVlZK4zHgJ8n1phzihZ4D/gYOCSn3MyHOOOB5oakdyXY5E68ZXo/MRTq+PlZlsL0Wlos8DdJfWGmGwqzriemgSWQP+r/hvNYlB01fL4X9GF4MndcRANcRANcRANcRANcRANcRANcRANcRANcRANcRJrzL5ck6FBBghWZAAAAAElFTkSuQmCC","images/materials.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAAETklEQVR4nO2bPYhcVRTHf++Na9ZiozFoJCiCmMbGwsZOBKMkVboQSAiSJgg2EmyEsOtWFhptLG20EtKGfBgwCVhKICkSEghGkARBjUtQyc48uXCOXIfZnTfzzp159+35wWV2ZufdO/d/zz3nfhYfrX6J04yy4fOOi2iDi2iAi2iAi2iAi2iAi2iAi2iAi2iAi2iAi2iAi2iAi2iAi2iAi2iAi2jAYwZ5FHSDatYiBuF6QL9J4S2jJ3UZzEJEFW9d3u+QwnO0SDWANalTXL9kIpZSwLPAe8A+4OVMBYyFvAf8AHwBXJf6VClELMXU3wG+AnbTHZ4GXgGOAh+KmLUtsq6ImuFe4Kx8ti7CFuSP+sJQz1PAU8ByXSHrDHEKKWAn8LUU2JcGKG3q8L+yNkupKKU+oYxHwEngDalnr87Ddb4ThHsf2DUi48IwjaNIlNT/FVHvWo7q3rg7D+R7BzaJwn/SnH+AJWBxxP+03D+i901R8UJ5T0Sfq3CvA88Dd6N4MJWIWtB24MWopbQSfwNvAj+OK2gT9LlXgfPAtqhs9b3hd64Cn8nfEw1BxtTvSeAcsEd+h/6eRfns7rheUjewVEOtr5n2gI+nr8N/eYW8Xxox5lTf+534qRT8BtwRwYYtfDCLad/jwNvYoY1VRFZxHzgc9YJprH0jtFeFesx17tzHhtip6whgATgiQk48k5hgaNPIx1oMUXpGSa3ssuS7IBHygrEfNMfCEgcGeWg+hQylgn86BKyIuDpP76yIpUEecT7PAaclYewDWyWiOv81cfprk07aN+Fqk2WpHC3xEXCm7d2t7SIWMln/3dASG0fLWWM1xOkbipgdvlFlgItogItogIvYksCSSwMNr0RlIeKALYK1iIW0dlih/kZe570nrUtqH8hsyHo5LZklLgD7E1v6pDwjr+YNmqqSleyH7GiRJYYpahJSWkovWkiYp4jxYi85BpZBC0RU/1flJmIhQaUNw5wytcFYZ1xF+9BvtSywhMicZOiVqpLrwBXaSZVbYGkTydYpU4rYZ4vQBsefPS6iAS6iAS5iS0QsyJvGp3Anic6jhgeVROH4IFJO9GRhYqN988pSRL38M1zAgkzvHpAnOnsJe+eMsMha+tT5Usj4L+BXOTFbRef6loBLwE+ZWiJSp9eG3JsegP9F3ldNRKzEAoOI38vFn7j7IidcQ+oKejrtNnArOnDayBK1FT4F3o0+K3I99rHBeqOyLidnPxFrHHu4tO7tgZDRDeCEXJbRTMuODJN0J1AFPC13dmqdzq0bWLQLfy6n7cMJ1i7t6pVikUHAb4Hjk2yxllP4ihVZKwzHgB9G1phzChZ4DTgGHJRTbuZDnOFAc1HSCxJscifcMr0ZGQqpbpkqei0tFPizpK4w1Q2FadcT48BSkD/q//rzWJQdNHy+E3RheDJ3XEQDXEQDXEQDXEQDXEQDXEQDXEQDXEQDXEQDXESa8y8VZ+Z2UT3OKwAAAABJRU5ErkJggg==","images/rollover-over.png":"data:image/png;base64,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","images/rollover.png":"data:image/png;base64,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","images/stats-on.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAACPklEQVR4nO2cP2rcQBSHv5E2wSF/LpBDpDC+QiBncJUmZRqDC7c5USCQI6Rx6ypnSOEila1VWBiBMMJS2J+0T6PfB4NAmn0rvh2N9N6ITR8uW8xxVEd+3liiBksUYIkCLFGAJQqwRAGWKMASBViiAEsUYIkCLFGAJQqwRAGWKMASBViiAEsUYIkCdsQkPXMs3MpaRIk10Iwc30eSGVFiA7wCzrKo1BN22N4TjEgSU243wBfg9ZPLus2CfwDXwJ/e/pOyC3YJ3wDfRvp+Bt4Dn6JIjHB3TnmOewt8zTKbLGeoPQAfgfP8ucMPcFKijMQWeAG8zFK6uXCI7vg7ghBhJHa0eWRNIY3cwTcrcez58Ji+m5K4SqLMiavOfkqXWC+R/ZQusVki+ylVYloy+ylRYr109lPa3TmdIvspcSS2S2c/pY3Ek2Q/u4Kr0WmmvrNJrNdWjVay22o1OpLEtNZqdBSJq65GK6m2Wo2OMhJXXY1WUm21Gq2k2mo1WkmpGcuiWKIASxRgiQIsUYAlCrBEAZYowBIFWKIASxRgiQIsUYAlBpHY/ke/tNJYsxdl6wnF1v2EomzUWLNJ7E7yHvjeO+H9QHvMyxC/gdve+kz0WLNLpPeFV8DPfELVQDvsvwMugb9P1qSjx5pEEv6T5wXwZmD/YST8yit+U080aqzZJKa8HQtUTbhcosaa/TWSNm+fW0vu5qG1xlrsrbBmA7EG8cO2AEsUYIkCLFGAJQqwRAGWKMASBViiAEsUYIkczz/6bdhQOxcBOAAAAABJRU5ErkJggg==","images/stats.png":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFEAAABRCAYAAACqj0o2AAACQklEQVR4nO2aTYrVQBRGTyVPafFnAy5D3EKDbsGRE4dOBAftsPfgPgShl+BAp47cgg564EjzIoEKhDZ2nrwv9W6S70ARSOrdV5xUfu6tpHeX7zHHUR35e2OJGixRgCUKsEQBlijAEgVYogBLFGCJAixRgCUKsEQBlijAEgVYogBLFGCJAixRgCUK2BGTdMuxlmBElFgDzcTxfSSZESU2wD3gLItKA2Hd9ppgRJKYcrsAXgH3b1zWbRb8EXgL/BjsPym7YJfwBXA50fcl8Bh4FkVihKdzyve4h8DrLLPJcsbaL+AceJJ/152AkxJlJrbAHeBultLfC8fojz8iCBFmYk+bZ9YhpIkn+GYlTr0fHtN3UxIXSZR74qKzn7VLrEtkP2uX2JTIftYqMZXMftYosS6d/azt6ZxOkf2scSa2pbOftc3Ek2Q/uxVXo9NMfWeTWC+tGq1kt9VqdCSJaanV6CgSF12NVlJttRodZSYuuhqtpNpqNVpJtdVqtJK1ZixFsUQBlijAEgVYogBLFGCJAixRgCUKsEQBlijAEgVYogBLDCKx/Y9+aaGxZi/K1gcUW/cHFGWjxppNYj/Ia+DDYMD7kfY7L0N8A74M1meix5pdIoM/fANc5QFVI63b/xV4Afy8sSYdPVaRhaqO78Bz4CnwgL/pZsKnvOL3r7MdNVaxLyBS3n6e6FcdMNCosWaX2ObtbWvJ/X1oqbGKfRXWbCDWKH7ZFmCJAixRgCUKsEQBlijAEgVYogBLFGCJAiyR4/kDHRDbTz6sHwUAAAAASUVORK5CYII=","images/today-on.png":"data:image/png;base64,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","images/today.png":"data:image/png;base64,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"}};</script>
+<script>window.__MP_DEFS = {
+"app.js": function (require, module, exports) {
+App({onLaunch(){require('./utils/store.js').init()}});
+},
+"pages/calendar/calendar.js": function (require, module, exports) {
+const P = require('../../utils/plan.js');
+const V = require('../../utils/view.js');
+const store = require('../../utils/store.js');
+
+Page({
+  data: { hasPlan: false, v: null, year: 0, month: 0, selected: '' },
+
+  onShow() {
+    store.refresh();
+    const plan = store.getPlan();
+    if (!plan) { this.setData({ hasPlan: false }); return; }
+    if (!this.data.year) {
+      // 默认显示计划开始的那个月，选中今天
+      const s = plan.startDate;
+      this.setData({ year: +s.slice(0, 4), month: +s.slice(5, 7), selected: store.today() });
+    }
+    this.render();
+  },
+
+  render() {
+    const plan = store.getPlan();
+    const { year, month, selected } = this.data;
+    const inMonth = selected && +selected.slice(0, 4) === year && +selected.slice(5, 7) === month;
+    this.setData({ hasPlan: true, v: V.calendar(plan, year, month, inMonth ? selected : '', store.today()) });
+  },
+
+  shift(n) {
+    let { year, month } = this.data;
+    month += n;
+    if (month < 1) { month = 12; year--; }
+    if (month > 12) { month = 1; year++; }
+    this.setData({ year, month });
+    this.render();
+  },
+  onPrev() { this.shift(-1); },
+  onNext() { this.shift(1); },
+  onPick(e) {
+    const { date, inmonth } = e.currentTarget.dataset;
+    if (!inmonth) return;
+    this.setData({ selected: date });
+    this.render();
+  },
+  onOpenStudy(e) {
+    const { date, idx } = e.currentTarget.dataset;
+    wx.navigateTo({ url: '/pages/study/study?date=' + date + '&idx=' + idx });
+  },
+  goCreate() { wx.switchTab({ url: '/pages/create/create' }); }
+});
+
+},
+"pages/create/create.js": function (require, module, exports) {
+const P = require('../../utils/plan.js');
+const V = require('../../utils/view.js');
+const Auth = require('../../utils/auth.js');
+const store = require('../../utils/store.js');
+
+const WEEK = ['一', '二', '三', '四', '五', '六', '日'];
+
+Page({
+  data: {
+    connected: false, sum: null, name: '', examDate: '', minExam: '', dailyH: '', dailyM: '',
+    rest: [], mode: '', pv: null, showDays: false, allDays: false, hasPlan: false,
+    sheet: false, sheetIn: false, showSet: false, setSheet: false, setIn: false, setErr: ''
+  },
+
+  onShow() {
+    store.refresh();
+    // 资料在资料页改过（份数或时长变了）就清掉旧的预览
+    const sig = this.matSig();
+    if (this.sig !== undefined && this.sig !== sig) this.setData({ pv: null });
+    this.sig = sig;
+    this.renderForm();
+  },
+
+  matSig() {
+    return store.getDraft().materials.map((m) => m.id + ':' + m.minutes + ':' + (m.pages || 0)).join('|');
+  },
+
+  renderForm() {
+    const d = store.getDraft();
+    this.setData({
+      connected: store.isConnected(),
+      account: store.getAccount(),
+      needAuth: store.needAuth(),
+      offline: store.isOffline(),
+      syncMessage: store.syncMessage(),
+      hasPlan: !!store.getPlan(),
+      sum: V.materialsSummary(d.materials),
+      name: d.name,
+      examDate: d.examDate,
+      minExam: P.addDays(store.today(), 1),
+      // 没填过时长就留空，不显示 0
+      dailyH: d.dailyMinutes ? Math.floor(d.dailyMinutes / 60) : '',
+      dailyM: d.dailyMinutes ? d.dailyMinutes % 60 : '',
+      rest: WEEK.map((w, i) => ({ text: w, on: d.restDays.indexOf(i + 1) >= 0 })),
+      mode: d.mode
+    });
+  },
+
+  // ---------- 资料：管理都在资料页 ----------
+  goPick() {
+    if (!this.requireConnect()) return;
+    wx.navigateTo({ url: '/pages/picker/picker' });
+  },
+  // 资料来自网盘、计划也存在网盘里，没连网盘时先引导连接
+  requireConnect() {
+    if (store.isConnected() && !store.needAuth()) return true;
+    wx.showModal({
+      title: '先连接百度网盘',
+      content: '学习资料从你的网盘里选，计划也保存在网盘里。',
+      confirmText: '去连接',
+      success: (r) => { if (r.confirm) this.onAuth(); }
+    });
+    return false;
+  },
+  goMaterials() { wx.switchTab({ url: '/pages/materials/materials' }); },
+
+  // ---------- 设置 ----------
+  onName(e) { store.getDraft().name = e.detail.value; },
+  onExam(e) { store.getDraft().examDate = e.detail.value; this.setData({ examDate: e.detail.value, pv: null }); },
+  onDaily(e) {
+    const v = Math.max(0, parseInt(e.detail.value, 10) || 0);
+    const d = store.getDraft();
+    const h = e.currentTarget.dataset.field === 'h' ? v : Math.floor(d.dailyMinutes / 60);
+    const m = e.currentTarget.dataset.field === 'm' ? Math.min(v, 59) : d.dailyMinutes % 60;
+    d.dailyMinutes = h * 60 + m;
+    this.setData({ pv: null });
+  },
+  onRest(e) {
+    const day = e.currentTarget.dataset.day;
+    const d = store.getDraft();
+    const i = d.restDays.indexOf(day);
+    if (i >= 0) d.restDays.splice(i, 1); else d.restDays.push(day);
+    d.restDays.sort();
+    this.setData({ rest: WEEK.map((w, k) => ({ text: w, on: d.restDays.indexOf(k + 1) >= 0 })), pv: null });
+  },
+  // 已有计划时切换学习方式要先确认：会影响之后的排期；还没计划就直接切
+  onMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode === this.data.mode) return;
+    const first = !this.data.mode;
+    const apply = () => {
+      store.getDraft().mode = mode;
+      this.setData({ mode, pv: null });
+      if (!first) wx.showToast({ title: '已切换', icon: 'success' });
+    };
+    if (!this.data.hasPlan) { apply(); return; }
+    wx.showModal({
+      title: mode === 'alternate' ? '改成「几份交替着学」？' : '改成「学完一份再下一份」？',
+      content: '重新生成计划后生效。',
+      confirmText: '切换',
+      success: (r) => { if (r.confirm) apply(); }
+    });
+  },
+
+  // ---------- 生成 ----------
+  onGenerate() {
+    if (!this.requireConnect()) return;
+    const prev = store.getPlan();
+    // 还没计划：先确认资料齐了，再弹出设置面板让用户填
+    if (!prev && !this.data.showSet) {
+      const sum = this.data.sum;
+      if (!sum || !sum.count) { wx.showToast({ title: '先从网盘选择学习资料', icon: 'none' }); return; }
+      if (sum.fill) { wx.showToast({ title: sum.fillText, icon: 'none' }); this.goMaterials(); return; }
+      this.openSetSheet();
+      return;
+    }
+    const kept = prev ? prev.days.filter((x) => x.status === 'done').length : 0;
+    if (prev) {
+      wx.showModal({
+        title: '重新生成计划',
+        content: kept ? '按新的资料和设置重排未来任务，已打卡的 ' + kept + ' 天记录会保留。' : '按新的资料和设置重排，原计划会被替换。',
+        confirmText: '重新生成',
+        success: (r) => { if (r.confirm) this.run(false); }
+      });
+    } else {
+      this.run(false);
+    }
+  },
+
+  run(acceptOverdue) {
+    const draft = store.getDraft();
+    const input = P.clone(draft);
+    const r = P.generate(store.getPlan(), input, store.today(), acceptOverdue);
+    if (r.error && r.error !== 'infeasible') {
+      // 在设置面板里生成：错误写在面板里，不关面板
+      if (this.data.setSheet) { this.setData({ setErr: r.error }); return; }
+      this.setData({ pv: { result: { cls: 'red', text: r.error } }, showDays: false });
+      wx.showToast({ title: r.error, icon: 'none' });
+      return;
+    }
+    const pv = V.preview(r.analysis, input, r.plan || input);
+    if (r.error === 'infeasible') {
+      // 排不下：只给告警和三个选项，不生成日历。设置面板收起，设置项留在页面上方便改
+      const show = () => { this.setData({ pv, showDays: false, showSet: true }); this.scrollToResult(); };
+      if (this.data.setSheet) this.closeSetSheet(show); else show();
+      return;
+    }
+    store.setPlan(r.plan);
+    this.sig = this.matSig();
+    const done = () => { this.setData({ pv, showDays: true, allDays: false, hasPlan: true }); this.openSheet(); };
+    if (this.data.setSheet) this.closeSetSheet(done); else done();
+  },
+
+  // 设置面板：和结果面板同样的滑入滑出
+  openSetSheet() {
+    clearTimeout(this.setTimer);
+    wx.hideTabBar({ animation: false });
+    this.setData({ setSheet: true, setIn: false, setErr: '' });
+    this.setTimer = setTimeout(() => this.setData({ setIn: true }), 30);
+  },
+  closeSetSheet(after) {
+    clearTimeout(this.setTimer);
+    this.setData({ setIn: false });
+    this.setTimer = setTimeout(() => {
+      this.setData({ setSheet: false });
+      wx.showTabBar({ animation: false });
+      if (typeof after === 'function') after();
+    }, 220);
+  },
+  onSetGo() { this.setData({ setErr: '' }); this.run(false); },
+
+  // 结果面板：先挂上再滑入；关的时候先滑出再卸下，滑出比滑入快
+  openSheet() {
+    clearTimeout(this.sheetTimer);
+    wx.hideTabBar({ animation: false });
+    this.setData({ sheet: true, sheetIn: false });
+    this.sheetTimer = setTimeout(() => this.setData({ sheetIn: true }), 30);
+  },
+  closeSheet(after) {
+    clearTimeout(this.sheetTimer);
+    this.setData({ sheetIn: false });
+    this.sheetTimer = setTimeout(() => {
+      this.setData({ sheet: false });
+      wx.showTabBar({ animation: false });
+      if (typeof after === 'function') after();
+    }, 220);
+  },
+  onSheetAdjust() { this.closeSheet(() => this.scrollToResult()); },
+  onSheetGo() { this.closeSheet(() => wx.switchTab({ url: '/pages/today/today' })); },
+  noop() {},
+  onHide() {
+    // 切走时直接收起，回来不再挂着
+    if (this.data.sheet) { clearTimeout(this.sheetTimer); this.setData({ sheet: false, sheetIn: false }); wx.showTabBar({ animation: false }); }
+    if (this.data.setSheet) { clearTimeout(this.setTimer); this.setData({ setSheet: false, setIn: false }); wx.showTabBar({ animation: false }); }
+  },
+
+  scrollToResult() {
+    wx.pageScrollTo({ selector: '#result', duration: 300 });
+  },
+
+  onLonger() {
+    const need = this.data.pv.requiredDaily;
+    if (!need) { wx.showToast({ title: '每天10小时也排不下，请减少资料', icon: 'none' }); return; }
+    store.getDraft().dailyMinutes = need;
+    this.setData({ dailyH: Math.floor(need / 60), dailyM: need % 60 });
+    this.run(false);
+  },
+  onFewer() {
+    this.goMaterials();
+    wx.showToast({ title: '移除几份资料后再生成', icon: 'none' });
+  },
+  onAccept() { this.run(true); },
+  onAllDays() { this.setData({ allDays: true }); },
+
+  onHide() {
+    // 切走时直接收起，回来不再挂着
+    if (this.data.sheet) { clearTimeout(this.sheetTimer); this.setData({ sheet: false, sheetIn: false }); wx.showTabBar({ animation: false }); }
+    if (this.data.setSheet) { clearTimeout(this.setTimer); this.setData({ setSheet: false, setIn: false }); wx.showTabBar({ animation: false }); }
+  },
+
+  scrollToResult() {
+    wx.pageScrollTo({ selector: '#result', duration: 300 });
+  },
+
+  onLonger() {
+    const need = this.data.pv.requiredDaily;
+    if (!need) { wx.showToast({ title: '每天10小时也排不下，请减少资料', icon: 'none' }); return; }
+    store.getDraft().dailyMinutes = need;
+    this.setData({ dailyH: Math.floor(need / 60), dailyM: need % 60 });
+    this.run(false);
+  },
+  onFewer() {
+    this.goMaterials();
+    wx.showToast({ title: '移除几份资料后再生成', icon: 'none' });
+  },
+  onAccept() { this.run(true); },
+  onAllDays() { this.setData({ allDays: true }); },
+
+  // ---------- 网盘授权（流程在 utils/auth.js，和首次引导页共用） ----------
+  prefetchAuth() {
+    if (!this.authFlow) this.authFlow = Auth.create();
+    this.authFlow.prefetch();
+  },
+  onAuth() {
+    if (store.isConnected() && !store.needAuth()) { this.onLogout(); return; }
+    this.authFlow.start(() => {
+      this.sig = this.matSig();
+      this.setData({ pv: null });
+      this.renderForm();
+    });
+  },
+  onLogout() {
+    wx.showModal({
+      title: '断开网盘',
+      content: store.isDirty()
+        ? '这台设备上还有没存进网盘的改动，断开后会丢失。网盘里已保存的计划不会删除。'
+        : '断开后这台设备上不再显示计划。网盘里保存的计划不会删除，下次连接还能读回来。',
+      confirmText: '断开',
+      confirmColor: '#e5484d',
+      success: (r) => {
+        if (!r.confirm) return;
+        store.disconnect().then(() => {
+          this.sig = this.matSig();
+          this.setData({ pv: null, showSet: false });
+          this.renderForm();
+          this.authFlow?.stop();
+          wx.showToast({ title: '已断开', icon: 'success' });
+        }).catch(() => wx.showToast({ title: '断开失败，请稍后重试', icon: 'none' }));
+      }
+    });
+  },
+  onRetry() {
+    wx.showLoading({ title: '正在连接网盘' });
+    store.sync().then(() => {
+      wx.hideLoading();
+      if (store.isOffline() || store.needAuth() || store.syncMessage()) wx.showToast({ title: store.syncMessage() || '请重新授权', icon: 'none' });
+      else { this.renderForm(); wx.showToast({ title: '已同步', icon: 'success' }); }
+    });
+  },
+  onHide() {
+    if (store.isConnected() && !store.getPlan()) store.setDraft(store.getDraft());
+  },
+  onUnload() { if (this.authFlow) this.authFlow.stop(); }
+});
+
+},
+"pages/materials/materials.js": function (require, module, exports) {
+const P = require('../../utils/plan.js');
+const V = require('../../utils/view.js');
+const store = require('../../utils/store.js');
+
+// 资料页：唯一管理学习资料的地方。改的是草稿，生成或重新排期后才进计划
+Page({
+  data: { cards: [], sum: null, changed: false, hasPlan: false },
+
+  onShow() {
+    store.refresh();
+    this.render();
+  },
+
+  render() {
+    const d = store.getDraft();
+    const plan = store.getPlan();
+    this.setData({
+      cards: V.draftCards(d.materials),
+      sum: V.materialsSummary(d.materials),
+      changed: V.materialsChanged(d.materials, plan),
+      hasPlan: !!plan
+    });
+  },
+
+  goPick() {
+    // 没连网盘先去创建页连接
+    if (!store.isConnected() || store.needAuth()) {
+      wx.switchTab({ url: '/pages/create/create' });
+      wx.showToast({ title: '先连接百度网盘', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/picker/picker' });
+  },
+  goPlan() { wx.switchTab({ url: '/pages/create/create' }); },
+
+  // 读不到的视频时长、文件页数在这里手填；文件的学习时长按页数估算
+  onMatInput(e) {
+    const { idx, field } = e.currentTarget.dataset;
+    const m = store.getDraft().materials[idx];
+    const val = Math.max(0, parseInt(e.detail.value, 10) || 0);
+    const mins = Math.round(m.minutes || 0);
+    if (field === 'pages') {
+      m.pages = val;
+      if (m.minutesAuto) m.minutes = val * P.PDF_MINUTES_PER_PAGE;
+    } else {
+      const h = field === 'h' ? val : Math.floor(mins / 60);
+      const mm = field === 'm' ? Math.min(val, 59) : mins % 60;
+      m.minutes = h * 60 + mm;
+      m.minutesAuto = false;
+    }
+  },
+  // 失焦后再刷新，打字时不打断输入框
+  onMatBlur() { store.setDraft(store.getDraft()); this.render(); },
+
+  onRemove(e) {
+    const idx = e.currentTarget.dataset.idx;
+    const d = store.getDraft();
+    wx.showModal({
+      title: '移除资料',
+      content: '把「' + d.materials[idx].title + '」移出计划？网盘里的文件不会被删除。',
+      confirmText: '移除',
+      confirmColor: '#e5484d',
+      success: (r) => {
+        if (!r.confirm) return;
+        d.materials.splice(idx, 1);
+        store.setDraft(d);
+        this.render();
+      }
+    });
+  }
+});
+
+},
+"pages/picker/picker.js": function (require, module, exports) {
+const Pan = require('../../utils/pan.js');
+const V = require('../../utils/view.js');
+const store = require('../../utils/store.js');
+
+const EMPTY = { rows: [], allState: 'none', selectableCount: 0, empty: false };
+
+Page({
+  data: { path: '/', crumbs: [], v: EMPTY, count: 0, crumbInto: '', loading: false, error: '' },
+  onLoad() {
+    this.checked = {}; // path → 列表里的那一行（跨文件夹勾选也记得住 fsId 和类型）
+    this.list = [];
+    this.open('/');
+  },
+
+  added() {
+    const ids = {};
+    store.getDraft().materials.forEach((m) => { ids[m.id] = true; });
+    return ids;
+  },
+
+  open(path) {
+    const crumbs = V.crumbs(path);
+    this.seq = (this.seq || 0) + 1;
+    const seq = this.seq;
+    this.list = [];
+    this.setData({ path, crumbs, crumbInto: 'c' + (crumbs.length - 1), loading: true, error: '', v: EMPTY });
+    Pan.list(path).then((list) => {
+      if (seq !== this.seq) return; // 连点了别的文件夹，丢掉旧结果
+      this.list = list;
+      this.setData({ loading: false });
+      this.render();
+    }, (e) => {
+      if (seq !== this.seq) return;
+      this.setData({ loading: false, error: e.message });
+    });
+  },
+
+  render() {
+    const checked = {};
+    Object.keys(this.checked).forEach((p) => { checked[p] = true; });
+    this.setData({ v: V.browser(this.list, checked, this.added()), count: Object.keys(this.checked).length });
+  },
+
+  onRetry() { this.open(this.data.path); },
+
+  onCrumb(e) {
+    const path = e.currentTarget.dataset.path;
+    if (path !== this.data.path) this.open(path);
+  },
+
+  onRow(e) {
+    const row = this.data.v.rows[e.currentTarget.dataset.index];
+    if (row.isdir) { this.open(row.path); return; }
+    if (row.added) { wx.showToast({ title: '已加入计划', icon: 'none' }); return; }
+    if (this.checked[row.path]) delete this.checked[row.path];
+    else this.checked[row.path] = this.list.find((f) => f.path === row.path);
+    this.render();
+  },
+
+  onAll() {
+    const rows = this.data.v.rows.filter((r) => !r.isdir && !r.added);
+    const all = this.data.v.allState === 'all';
+    rows.forEach((r) => {
+      if (all) delete this.checked[r.path];
+      else this.checked[r.path] = this.list.find((f) => f.path === r.path);
+    });
+    this.render();
+  },
+
+  onAdd() {
+    const rows = Object.keys(this.checked).map((p) => this.checked[p]);
+    if (!rows.length || this.adding) return;
+    this.adding = true;
+    wx.showLoading({ title: '读取时长和页数', mask: true });
+    // 逐个读，避免并发触发平台限流
+    const out = [];
+    rows.reduce((p, row) => p.then(() => Pan.material(row).then((m) => { out.push(m); })), Promise.resolve()).then(() => {
+      const draft = store.getDraft();
+      // 同一次添加的记同一个时间，资料页按它倒序显示：新加的在上面
+      const at = Date.now();
+      out.forEach((m) => draft.materials.push(Object.assign(m, { addedAt: at })));
+      store.setDraft(draft);
+      wx.hideLoading();
+      const failed = out.filter((m) => m.readOk === false).length;
+      wx.showToast({ title: '已添加 ' + out.length + ' 个文件' + (failed ? '，有 ' + failed + ' 个需手填' : ''), icon: 'none' });
+      setTimeout(() => wx.navigateBack(), 600);
+    });
+  }
+});
+
+},
+"pages/stats/stats.js": function (require, module, exports) {
+const V = require('../../utils/view.js');
+const store = require('../../utils/store.js');
+
+Page({
+  data: { v: null },
+  onShow() {
+    store.refresh();
+    const plan = store.getPlan();
+    this.setData({ v: plan ? V.stats(plan, store.today()) : null });
+  }
+});
+
+},
+"pages/study/study.js": function (require, module, exports) {
+const V = require('../../utils/view.js');
+const store = require('../../utils/store.js');
+const Pan = require('../../utils/pan.js');
+
+Page({
+  data: { s: null, fileMissing: false },
+
+  onLoad(q) {
+    this.date = q.date;
+    this.idx = +q.idx || 0;
+  },
+
+  onShow() {
+    const plan = store.getPlan();
+    const s = plan ? V.study(plan, this.date, this.idx) : null;
+    this.setData({ s, fileMissing: false });
+    if (s) {
+      wx.setNavigationBarTitle({ title: s.kind === '视频' ? '看视频' : '看文件' });
+      if (s.path && store.isConnected() && !store.needAuth() && !store.isOffline()) {
+        Pan.checkFile(s.path).then((exists) => {
+          if (!exists) this.setData({ fileMissing: true });
+        }, () => {});
+      }
+    }
+  },
+
+  onPlay() {
+    const s = this.data.s;
+    if (this.data.fileMissing) {
+      wx.showModal({
+        title: '网盘里找不到这份资料',
+        content: '「' + s.title + '」可能已在百度网盘中被移动或删除。你可以在「资料」页移除它并重新添加。',
+        confirmText: '去资料页',
+        cancelText: '知道了',
+        success: (r) => { if (r.confirm) wx.switchTab({ url: '/pages/materials/materials' }); }
+      });
+      return;
+    }
+    const from = '第' + s.from + (s.video ? '分钟' : '页');
+    // 网页内播放视频、预览文件要平台另给能力（00 文档第八节），本期先到网盘 App 里看
+    wx.showModal({
+      title: '示例课程', content: '体验版提供排期和打卡，未附课程原文件。', showCancel: false,
+      confirmText: '知道了'
+    });
+  },
+
+  onBack() { wx.navigateBack(); }
+});
+
+},
+"pages/today/today.js": function (require, module, exports) {
+const P = require('../../utils/plan.js');
+const V = require('../../utils/view.js');
+const store = require('../../utils/store.js');
+
+Page({
+  data: { hasPlan: false, v: null, today: '', just: false, ripples: [], noticeOut: false },
+
+  // 顺延的说明只放在页面上的提示卡里，不再另弹一个内容相同的弹窗
+  onShow() {
+    store.refresh();
+    this.render();
+    this.btnRect = null;
+  },
+
+  render() {
+    const plan = store.getPlan();
+    const today = store.today();
+    this.setData({
+      connected: store.isConnected(),
+      hasPlan: !!plan,
+      sync: !store.isConnected() ? '' : store.needAuth() ? 'auth' : store.isOffline() ? 'offline' : '',
+      today,
+      v: plan ? V.today(plan, today) : null
+    });
+  },
+
+  // ---------- 打卡按钮波纹 ----------
+  // 按钮固定在底部，位置不变，量一次就够；页面重新显示时再量
+  measureBtn(cb) {
+    wx.createSelectorQuery().in(this).select('#checkBtn').boundingClientRect((r) => {
+      if (r) this.btnRect = r;
+      if (cb) cb(this.btnRect);
+    }).exec();
+  },
+  ripPos(e) {
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+    const r = this.btnRect;
+    if (!t || !r) return null;
+    return { x: Math.round(t.clientX - r.left), y: Math.round(t.clientY - r.top) };
+  },
+  onRipStart(e) {
+    const go = () => {
+      const p = this.ripPos(e);
+      if (!p) return;
+      const r = this.btnRect;
+      // 波纹是一团跟着手指走的光，直径约按钮高度的 2.4 倍：够大能看清，又不会一下盖满整个按钮，移动时看得出在跟手
+      const far = r.height * 1.2;
+      const id = (this.ripSeq = (this.ripSeq || 0) + 1);
+      this.activeRip = id;
+      const ripples = this.data.ripples.concat({ id, x: p.x, y: p.y, d: Math.ceil(far * 2), grow: false, out: false });
+      this.setData({ ripples });
+      // 先以 scale(0.1) 挂上，等样式生效后再放大，过渡才会播放
+      setTimeout(() => this.patchRip(id, { grow: true }), 40);
+    };
+    if (this.btnRect) go(); else this.measureBtn(go);
+  },
+  onRipMove(e) {
+    if (!this.activeRip) return;
+    const p = this.ripPos(e);
+    if (p) this.patchRip(this.activeRip, { x: p.x, y: p.y });
+  },
+  onRipEnd() {
+    const id = this.activeRip;
+    if (!id) return;
+    this.activeRip = 0;
+    this.patchRip(id, { out: true });
+    setTimeout(() => this.setData({ ripples: this.data.ripples.filter((x) => x.id !== id) }), 420);
+  },
+  patchRip(id, change) {
+    this.setData({ ripples: this.data.ripples.map((x) => (x.id === id ? Object.assign({}, x, change) : x)) });
+  },
+
+  onCheckIn() {
+    const plan = store.getPlan();
+    if (!P.checkIn(plan, store.today())) return;
+    store.setPlan(plan);
+    this.render();
+    // 只在打卡这一刻播放一次：今天那格填满、连续天数换数
+    this.setData({ just: true });
+    clearTimeout(this.justTimer);
+    this.justTimer = setTimeout(() => this.setData({ just: false }), 600);
+    wx.showToast({ title: '已打卡', icon: 'success' });
+  },
+
+  // 漏学提示看过就收起，下次再发生顺延才会出现。先淡出再从页面上拿掉
+  markNoticeSeen() {
+    const plan = store.getPlan();
+    plan.noticeSeen = this.data.v.noticeDate;
+    store.setPlan(plan);
+  },
+  onNoticeOk() {
+    this.markNoticeSeen();
+    this.setData({ noticeOut: true });
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => { this.setData({ noticeOut: false }); this.render(); }, 180);
+  },
+  // 「打开今天的任务」：收起提示，直接进今天第一份资料的学习页
+  onNoticeGo() {
+    const task = this.data.v.task;
+    this.markNoticeSeen();
+    this.render();
+    if (task) wx.navigateTo({ url: '/pages/study/study?date=' + task.date + '&idx=0' });
+  },
+
+  onOpenStudy(e) {
+    const { date, idx } = e.currentTarget.dataset;
+    wx.navigateTo({ url: '/pages/study/study?date=' + date + '&idx=' + idx });
+  },
+
+  goCreate() { wx.switchTab({ url: '/pages/create/create' }); },
+  onSyncAct() { if (this.data.sync === 'auth') this.goCreate(); else this.onRetry(); },
+  // 重试：重新连一次网盘，连上会把本机没存上去的改动推上去
+  onRetry() {
+    wx.showLoading({ title: '正在连接网盘' });
+    store.sync().then(() => {
+      wx.hideLoading();
+      wx.showToast(store.isOffline() ? { title: '还是连不上，稍后再试', icon: 'none' } : { title: '已同步', icon: 'success' });
+    });
+  }
+});
+
+},
+"utils/auth.js": function (require, module, exports) {
+module.exports={};
+},
+"utils/pan.js": function (require, module, exports) {
+
+const samples=['用户访谈与需求分析.mp4','原型设计实战.mp4','产品方法论.pdf','数据分析基础.mp4','可用性测试.pdf'].map((name,i)=>{
+ const path='/'+name, pages=name.endsWith('pdf')?30:0;
+ return {id:'m'+path,name,path,title:name.split('.')[0],type:pages?'doc':'video',pages,minutes:pages?pages*require('./plan.js').PDF_MINUTES_PER_PAGE:90+i*15,size:pages?6000000:120000000,mtime:'示例资料'}
+});
+module.exports={samples,list:async()=>samples,material:async row=>({...row}),checkFile:async()=>true}
+
+},
+"utils/plan.js": function (require, module, exports) {
+// 学习计划核心逻辑：排期、顺延、打卡、统计。小程序和网页预览共用这一份。
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PlanCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  var MIN_DAILY = 10;
+  var MAX_DAILY = 600;
+  var PDF_MINUTES_PER_PAGE = 2;
+  var WEEK_NAMES = ['一', '二', '三', '四', '五', '六', '日'];
+
+  // ---------- 日期 ----------
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function today() { return fmtDate(new Date()); }
+  function addDays(s, n) { var d = parseDate(s); d.setDate(d.getDate() + n); return fmtDate(d); }
+  // 周一=1 … 周日=7
+  function diffDays(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
+  function weekday(s) { var w = parseDate(s).getDay(); return w === 0 ? 7 : w; }
+  function isRest(s, restDays) { return restDays.indexOf(weekday(s)) >= 0; }
+  function nextLearningDay(s, restDays) {
+    var d = s;
+    for (var i = 0; i < 7 && isRest(d, restDays); i++) d = addDays(d, 1);
+    return d;
+  }
+  // [from, to) 区间内的学习日数
+  function countLearningDays(from, to, restDays) {
+    var n = 0;
+    for (var d = from; d < to; d = addDays(d, 1)) if (!isRest(d, restDays)) n++;
+    return n;
+  }
+
+  // ---------- 格式化 ----------
+  function fmtDuration(min) {
+    var m = Math.round(min);
+    var h = Math.floor(m / 60);
+    var r = m % 60;
+    if (h === 0) return r + '分';
+    return h + '时' + r + '分';
+  }
+  function itemRange(item) {
+    return item.unit === 'min'
+      ? item.from + '–' + item.to + '分钟'
+      : item.from + '–' + item.to + '页';
+  }
+  function shortDate(s) { return s.slice(5); }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function findMaterial(plan, mid) {
+    for (var i = 0; i < plan.materials.length; i++) if (plan.materials[i].id === mid) return plan.materials[i];
+    return null;
+  }
+  function totalMinutes(materials) {
+    return materials.reduce(function (s, m) { return s + (m.minutes || 0); }, 0);
+  }
+
+  // ---------- 排期 ----------
+  // 从资料 m 的当前位置取一段，不超过 budget 分钟。视频按分钟，文件（PDF、Word、PPT）按整页。
+  function take(m, pos, budget, dayEmpty) {
+    if (m.type === 'video') {
+      var left = m.minutes - pos[m.id];
+      var n = Math.min(left, Math.floor(budget + 1e-9));
+      if (n <= 0) return null;
+      var item = { mid: m.id, unit: 'min', from: pos[m.id], to: pos[m.id] + n, minutes: n };
+      pos[m.id] += n;
+      return item;
+    }
+    var perPage = m.minutes / m.pages;
+    var leftPages = m.pages - pos[m.id];
+    var fit = Math.floor(budget / perPage + 1e-9);
+    if (fit === 0 && dayEmpty) fit = 1;
+    var k = Math.min(fit, leftPages);
+    if (k <= 0) return null;
+    var it = { mid: m.id, unit: 'page', from: pos[m.id] + 1, to: pos[m.id] + k, minutes: k * perPage };
+    pos[m.id] += k;
+    return it;
+  }
+  function remaining(m, pos) { return (m.type === 'video' ? m.minutes : m.pages) - pos[m.id]; }
+  function pushItem(items, it) {
+    var last = items[items.length - 1];
+    if (last && last.mid === it.mid && last.unit === it.unit &&
+        (it.unit === 'min' ? last.to === it.from : last.to + 1 === it.from)) {
+      last.to = it.to; last.minutes += it.minutes; return;
+    }
+    items.push(it);
+  }
+
+  // 把资料从 pos 开始排成按天的任务。opts: dailyMinutes, restDays, startDate, examDate, mode
+  function schedule(materials, opts, startPos) {
+    var pos = {};
+    materials.forEach(function (m) { pos[m.id] = (startPos && startPos[m.id]) || 0; });
+    var days = [];
+    var date = nextLearningDay(opts.startDate, opts.restDays);
+    var guard = 0;
+    while (materials.some(function (m) { return remaining(m, pos) > 0; }) && guard++ < 3000) {
+      var items = [];
+      var budget = opts.dailyMinutes;
+      var it;
+      if (opts.mode === 'alternate') {
+        var open = materials.filter(function (m) { return remaining(m, pos) > 0; });
+        var share = budget / open.length;
+        open.forEach(function (m) {
+          it = take(m, pos, share, false);
+          if (it) { budget -= it.minutes; pushItem(items, it); }
+        });
+      }
+      for (var i = 0; i < materials.length && budget > 1e-9; i++) {
+        var m = materials[i];
+        while (remaining(m, pos) > 0 && budget > 1e-9) {
+          it = take(m, pos, budget, items.length === 0);
+          if (!it) break;
+          budget -= it.minutes;
+          pushItem(items, it);
+        }
+        if (remaining(m, pos) > 0 && opts.mode !== 'alternate') break;
+      }
+      days.push({ date: date, status: 'todo', overdue: date >= opts.examDate, items: items });
+      date = nextLearningDay(addDays(date, 1), opts.restDays);
+    }
+    return days;
+  }
+
+  // 校验输入，返回错误文字或 null
+  function validate(input, todayStr) {
+    if (!input.materials || !input.materials.length) return '请先从网盘添加资料';
+    for (var i = 0; i < input.materials.length; i++) {
+      var m = input.materials[i];
+      if (!(m.minutes > 0)) return '「' + m.title + '」还没有学习时长，请先填写';
+      if (m.type !== 'video' && !(m.pages > 0)) return '「' + m.title + '」还没有页数，请先填写';
+    }
+    if (!input.examDate) return '请选择考试日期';
+    if (input.examDate <= todayStr) return '考试日期要晚于今天';
+    if (!input.dailyMinutes) return '请填写每天学多久';
+    if (!(input.dailyMinutes >= MIN_DAILY && input.dailyMinutes <= MAX_DAILY)) {
+      return '每日时长要在10分钟到10小时之间';
+    }
+    if ((input.restDays || []).length >= 7) return '休息日不能选满7天，否则没有可用学习日';
+    if (input.materials.length > 1 && !input.mode) return '请选择一天学多份资料时怎么学';
+    return null;
+  }
+
+  // 已打卡部分在每份资料里学到的位置
+  function donePositions(days) {
+    var pos = {};
+    days.forEach(function (d) {
+      if (d.status !== 'done') return;
+      d.items.forEach(function (it) {
+        var amount = it.unit === 'min' ? it.to - it.from : it.to - it.from + 1;
+        pos[it.mid] = (pos[it.mid] || 0) + amount;
+      });
+    });
+    return pos;
+  }
+  function hasDoneOn(days, date) {
+    return days.some(function (d) { return d.date === date && d.status === 'done'; });
+  }
+  // 生成前的分析：能否学完、需要几天、排不下时每天要多少分钟。prev 是已有计划（重排时保留打卡）
+  function analyze(prev, input, todayStr) {
+    var error = validate(input, todayStr);
+    if (error) return { error: error };
+    var kept = prev ? prev.days.filter(function (d) { return d.status !== 'todo'; }) : [];
+    var pos = donePositions(kept);
+    var start = hasDoneOn(kept, todayStr) ? addDays(todayStr, 1) : todayStr;
+    var opts = {
+      dailyMinutes: input.dailyMinutes, restDays: input.restDays,
+      startDate: start, examDate: input.examDate, mode: input.mode || 'serial'
+    };
+    var days = schedule(input.materials, opts, pos);
+    var total = totalMinutes(input.materials);
+    var doneMin = 0;
+    input.materials.forEach(function (m) {
+      var p = pos[m.id] || 0;
+      doneMin += m.type === 'video' ? Math.min(p, m.minutes) : Math.min(p, m.pages) * m.minutes / m.pages;
+    });
+    var left = total - doneMin;
+    var availDays = countLearningDays(start, input.examDate, input.restDays);
+    var needDays = Math.ceil(left / input.dailyMinutes - 1e-9);
+    var feasible = days.every(function (d) { return !d.overdue; });
+    var requiredDaily = null;
+    if (!feasible && availDays > 0) {
+      for (var x = Math.max(input.dailyMinutes + 1, Math.ceil(left / availDays)); x <= MAX_DAILY; x++) {
+        var o2 = clone(opts); o2.dailyMinutes = x;
+        if (schedule(input.materials, o2, pos).every(function (d) { return !d.overdue; })) { requiredDaily = x; break; }
+      }
+    }
+    return {
+      error: null, total: total, left: left, needDays: needDays, scheduledDays: days.length,
+      availDays: availDays, feasible: feasible, requiredDaily: requiredDaily,
+      kept: kept, days: days, start: start
+    };
+  }
+
+  // 生成（或重排）计划。排不下且没确认接受超期时返回 error，不生成假日历
+  function generate(prev, input, todayStr, acceptOverdue) {
+    var a = analyze(prev, input, todayStr);
+    if (a.error) return { error: a.error, analysis: a };
+    if (!a.feasible && !acceptOverdue) return { error: 'infeasible', analysis: a };
+    var now = new Date().toISOString();
+    var plan = {
+      version: 1,
+      name: input.name || '备考学习计划',
+      startDate: prev ? prev.startDate : todayStr,
+      examDate: input.examDate,
+      dailyMinutes: input.dailyMinutes,
+      restDays: input.restDays.slice(),
+      mode: input.mode || 'serial',
+      materials: clone(input.materials),
+      days: a.kept.concat(a.days).sort(function (x, y) { return x.date < y.date ? -1 : 1; }),
+      logs: prev ? prev.logs : [],
+      createdAt: prev ? prev.createdAt : now,
+      updatedAt: now
+    };
+    return { plan: plan, analysis: a };
+  }
+
+  // 漏学顺延：过了当天还没打卡的记为漏学，内容变成补学排到今天起，其余待学依次后挤
+  function rollover(plan, todayStr) {
+    var missed = plan.days.filter(function (d) { return d.status === 'todo' && d.date < todayStr; });
+    if (!missed.length) return null;
+    missed.forEach(function (d) { d.status = 'missed'; });
+    var future = plan.days.filter(function (d) { return d.status === 'todo'; });
+    var makeups = missed.map(function (d) {
+      return { date: null, status: 'todo', makeupFrom: d.date, overdue: false, items: clone(d.items) };
+    });
+    var queue = makeups.concat(future);
+    var date = nextLearningDay(hasDoneOn(plan.days, todayStr) ? addDays(todayStr, 1) : todayStr, plan.restDays);
+    var shifted = 0;
+    queue.forEach(function (d) {
+      if (d.date !== date) shifted++;
+      d.date = date;
+      d.overdue = date >= plan.examDate;
+      date = nextLearningDay(addDays(date, 1), plan.restDays);
+    });
+    plan.days = plan.days.filter(function (d) { return d.status !== 'todo'; }).concat(queue)
+      .sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : (x.status === 'todo' ? 1 : -1); });
+    var newEnd = queue.length ? queue[queue.length - 1].date : todayStr;
+    var log = {
+      date: todayStr, missedDays: missed.length, shifted: shifted,
+      newEnd: newEnd, overExam: newEnd >= plan.examDate
+    };
+    plan.logs.push(log);
+    plan.updatedAt = new Date().toISOString();
+    return log;
+  }
+
+  function dayOf(plan, date) {
+    for (var i = 0; i < plan.days.length; i++) {
+      if (plan.days[i].date === date && plan.days[i].status !== 'missed') return plan.days[i];
+    }
+    return null;
+  }
+
+  function checkIn(plan, todayStr, at) {
+    var d = dayOf(plan, todayStr);
+    if (!d || d.status !== 'todo') return null;
+    d.status = 'done';
+    d.checkedAt = at || new Date().toISOString();
+    plan.updatedAt = new Date().toISOString();
+    return d;
+  }
+
+  function stats(plan, todayStr) {
+    var total = totalMinutes(plan.materials);
+    var exists = {};
+    plan.materials.forEach(function (m) { exists[m.id] = true; });
+    var studied = 0, studiedCurrent = 0, checked = 0, missed = 0, cur = 0, longest = 0;
+    plan.days.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (d) {
+      if (d.date > todayStr) return;
+      if (d.status === 'done') {
+        checked++; cur++; if (cur > longest) longest = cur;
+        d.items.forEach(function (it) { studied += it.minutes; if (exists[it.mid]) studiedCurrent += it.minutes; });
+      } else if (d.status === 'missed') {
+        missed++; cur = 0;
+      }
+    });
+    var last = plan.days.length ? plan.days[plan.days.length - 1].date : plan.examDate;
+    return {
+      total: total, studied: studied, studiedCurrent: studiedCurrent,
+      progress: total ? Math.min(100, Math.round(studiedCurrent / total * 100)) : 0,
+      streak: cur, longest: longest, checked: checked, missed: missed,
+      finish: last, overExam: last >= plan.examDate
+    };
+  }
+
+  // 月历：周一开头，固定 6 行 42 格
+  function monthGrid(year, month) {
+    var first = fmtDate(new Date(year, month - 1, 1));
+    var start = addDays(first, 1 - weekday(first));
+    var cells = [];
+    for (var i = 0; i < 42; i++) {
+      var d = addDays(start, i);
+      cells.push({ date: d, day: +d.slice(8), inMonth: +d.slice(5, 7) === month });
+    }
+    return cells;
+  }
+
+  return {
+    PDF_MINUTES_PER_PAGE: PDF_MINUTES_PER_PAGE, WEEK_NAMES: WEEK_NAMES,
+    today: today, addDays: addDays, diffDays: diffDays, weekday: weekday, isRest: isRest, parseDate: parseDate, fmtDate: fmtDate,
+    fmtDuration: fmtDuration, itemRange: itemRange, shortDate: shortDate, findMaterial: findMaterial,
+    totalMinutes: totalMinutes, schedule: schedule, validate: validate, analyze: analyze, generate: generate,
+    rollover: rollover, checkIn: checkIn, dayOf: dayOf, stats: stats, monthGrid: monthGrid, clone: clone
+  };
+});
+
+},
+"utils/store.js": function (require, module, exports) {
+const P=require('./plan.js');
+let plan=null,draft;
+function init(){draft={name:'产品经理学习计划',examDate:P.addDays(P.today(),14),dailyMinutes:45,restDays:[7],mode:'serial',materials:P.clone(require('./pan.js').samples.slice(0,3))}}
+function setPlan(value){plan=value;draft=plan?P.clone(plan):null;if(!plan)init()}
+module.exports={init,today:P.today,refresh:()=>plan?P.rollover(plan,P.today()):null,getPlan:()=>plan,setPlan,getDraft:()=>draft,setDraft:d=>{draft=d},isConnected:()=>true,getAccount:()=>'体验版',syncMessage:()=>'',needAuth:()=>false,isOffline:()=>false,isDirty:()=>false,sync:async()=>{}}
+
+},
+"utils/view.js": function (require, module, exports) {
+// 把计划数据整理成页面要显示的内容。小程序页面和网页预览共用
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./plan.js'));
+  else root.PlanView = factory(root.PlanCore);
+})(typeof self !== 'undefined' ? self : this, function (P) {
+  var STATUS = {
+    todo: { text: '待学', cls: 'blue' },
+    done: { text: '已打卡', cls: 'navy' },
+    missed: { text: '漏学', cls: 'red' }
+  };
+
+  // 界面上的日期统一写成「11 月 5 日」，跨年时才带年份；时间轴空间小，用「11/5」
+  var thisYear = new Date().getFullYear();
+  function cnDate(date) {
+    var y = +date.slice(0, 4);
+    return (y !== thisYear ? y + '年' : '') + +date.slice(5, 7) + '月' + +date.slice(8) + '日';
+  }
+  function slashDate(date) { return +date.slice(5, 7) + '/' + +date.slice(8); }
+  function dateParts(date) { return [{ n: +date.slice(5, 7), u: '月' }, { n: +date.slice(8), u: '日' }]; }
+  function weekText(date) { return '周' + P.WEEK_NAMES[P.weekday(date) - 1]; }
+  function logText(log, sep) {
+    return '漏学' + log.missedDays + '天，顺延' + log.shifted + '个任务，新结束日' + cnDate(log.newEnd) +
+      (log.overExam ? (sep || '，') + (sep ? '超过考试日期' : '已超过考试日期') : '');
+  }
+  // 今日页的顺延提示卡：标题说发生了什么，说明只讲新的学完日和赶不赶得上考试。数字前后不留空格
+  function noticeOf(log) {
+    return {
+      title: '漏了' + log.missedDays + '天，已自动顺延',
+      text: '新的学完日是' + cnDate(log.newEnd).replace(/ /g, '') + (log.overExam ? '，已超过考试日期' : '，还在考试前'),
+      over: !!log.overExam
+    };
+  }
+  function fmtSize(b) {
+    if (!b) return '-';
+    if (b >= 1024 * 1024 * 1024) return (b / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+    if (b >= 1024 * 1024) return (b / 1024 / 1024).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(b / 1024)) + ' KB';
+  }
+
+  function items(plan, list) {
+    return list.map(function (it) {
+      var m = P.findMaterial(plan, it.mid);
+      var video = it.unit === 'min';
+      var total = m ? (video ? m.minutes : m.pages) : 0;
+      return {
+        kind: video ? '视频' : '文件', kindCls: video ? 'video' : 'doc',
+        title: m ? m.title : '（已移除的资料）',
+        // 学完这一段后，这份资料学到了百分之几
+        pct: total ? Math.min(100, Math.round(it.to / total * 100)) : 0,
+        desc: P.itemRange(it) + ' · 约' + Math.round(it.minutes) + '分',
+        brief: (m ? m.title : '已移除') + '：' + P.itemRange(it)
+      };
+    });
+  }
+  function dayMinutes(d) { return d.items.reduce(function (s, it) { return s + it.minutes; }, 0); }
+  function task(plan, d) {
+    if (!d) return null;
+    return {
+      date: d.date, status: d.status, statusText: STATUS[d.status].text, statusCls: STATUS[d.status].cls,
+      // 标签里位置窄，日期不留空格：「补学10月28日的内容」
+      makeup: d.makeupFrom ? '补学' + cnDate(d.makeupFrom).replace(/ /g, '') + '的内容' : '',
+      overdue: !!d.overdue, minutes: P.fmtDuration(dayMinutes(d)), items: items(plan, d.items)
+    };
+  }
+
+  // 主卡里的计划时间轴：从开始日画到考试日（预计学完晚于考试时画到预计学完），各标记按日期折成百分比
+  function timeline(plan, todayStr, finish) {
+    var start = plan.startDate;
+    var end = finish > plan.examDate ? finish : plan.examDate;
+    var span = Math.max(1, P.diffDays(start, end));
+    function pct(d) { return Math.max(0, Math.min(100, Math.round(P.diffDays(start, d) / span * 1000) / 10)); }
+    function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+    var over = finish > plan.examDate;
+    var t = pct(todayStr), f = pct(finish), e = pct(plan.examDate);
+    var misses = [];
+    plan.days.forEach(function (d) { if (d.status === 'missed') misses.push(pct(d.date)); });
+    return {
+      over: over, today: t, finish: f, exam: e, misses: misses,
+      // 浅色段：今天到预计学完（超期时只画到考试日，考试日之后另画一段红色）
+      leftW: Math.max(0, (over ? e : f) - t), overW: over ? f - e : 0,
+      todayLabel: clamp(t, 6, 94),
+      startText: slashDate(start),
+      // 三个日期标签互相避让：预计学完的标签夹在开始和考试之间
+      finText: slashDate(finish), finLabel: over ? 100 : clamp(f, 22, 78),
+      examText: slashDate(plan.examDate), examLabel: over ? clamp(e, 22, 78) : 100
+    };
+  }
+
+  // 今日页：主卡（连续打卡、进度环、最近 7 天）+ 今日任务
+  function today(plan, todayStr) {
+    var s = P.stats(plan, todayStr);
+    var d = P.dayOf(plan, todayStr);
+    var last = plan.logs.length ? plan.logs[plan.logs.length - 1] : null;
+    var byDate = {};
+    plan.days.forEach(function (x) { if (!byDate[x.date] || byDate[x.date].status === 'missed') byDate[x.date] = x; });
+    var week = [];
+    for (var i = -6; i <= 0; i++) {
+      var date = P.addDays(todayStr, i);
+      var x = byDate[date];
+      var state = i === 0 ? (x && x.status === 'done' ? 'done' : 'today')
+        : x ? x.status : (P.isRest(date, plan.restDays) && date >= plan.startDate ? 'rest' : 'none');
+      week.push({ date: date, state: state, label: i === 0 ? '今天' : state === 'rest' ? '休' : weekText(date) });
+    }
+    var examLeft = P.diffDays(todayStr, plan.examDate);
+    // 学完了：没有待学的日子了。考试已过：今天在考试日之后（学完的优先显示学完）
+    var finished = plan.days.length > 0 && !plan.days.some(function (x) { return x.status === 'todo'; });
+    var examText = cnDate(plan.examDate).replace(/ /g, '');
+    return {
+      timeline: timeline(plan, todayStr, s.finish),
+      side: '已学' + (examLeft > 0 ? ' · 离考试' + examLeft + '天' : examLeft === 0 ? ' · 今天考试' : ''),
+      finished: finished ? { title: '全部学完了', text: '一共打卡' + s.checked + '天' + (examLeft > 0 ? '，离考试还有' + examLeft + '天，可以开始复习' : '') } : null,
+      examPassed: !finished && examLeft < 0 ? { title: '考试日' + examText + '已经过了', text: '还剩' + (100 - s.progress) + '%没学完，考试改期的话改个日期重新排' } : null,
+      planName: plan.name,
+      streak: s.streak,
+      progress: s.progress,
+      sub: (examLeft > 0 ? '离考试' + examLeft + '天 · ' : '') + '预计' + cnDate(s.finish) + '学完',
+      overExam: s.overExam,
+      week: week,
+      // 漏学提示只在发生顺延的当天显示，用户点「知道了」或去学之后收起
+      notice: examLeft >= 0 && last && last.date === todayStr && plan.noticeSeen !== last.date ? noticeOf(last) : null,
+      noticeDate: last ? last.date : '',
+      task: task(plan, d),
+      canCheck: !!(d && d.status === 'todo'),
+      rest: !d && P.isRest(todayStr, plan.restDays)
+    };
+  }
+
+  function calendar(plan, year, month, selected, todayStr) {
+    var byDate = {};
+    plan.days.forEach(function (d) {
+      // 同一天既有漏学记录又有新任务时，显示新任务
+      if (!byDate[d.date] || byDate[d.date].status === 'missed') byDate[d.date] = d;
+    });
+    var cells = P.monthGrid(year, month).map(function (c) {
+      var d = c.inMonth ? byDate[c.date] : null;
+      return {
+        date: c.date, day: c.day, inMonth: c.inMonth, isToday: c.date === todayStr,
+        selected: c.inMonth && c.date === selected,
+        rest: c.inMonth && !d && P.isRest(c.date, plan.restDays),
+        status: d ? d.status : '', statusText: d ? STATUS[d.status].text : '', statusCls: d ? STATUS[d.status].cls : '',
+        count: d ? d.items.length : 0, overdue: !!(d && d.overdue), exam: c.inMonth && c.date === plan.examDate
+      };
+    });
+    var rows = [];
+    for (var i = 0; i < 6; i++) rows.push(cells.slice(i * 7, i * 7 + 7));
+    var sd = selected ? byDate[selected] : null;
+    var st = P.stats(plan, todayStr);
+    return {
+      title: month + '月', year: year, rows: rows,
+      summary: [
+        { v: st.streak, k: '当前连续' },
+        { v: st.checked, k: '已打卡天数' },
+        { v: st.missed, k: '漏学', red: st.missed > 0 }
+      ],
+      detail: selected ? {
+        title: cnDate(selected) + ' · ' + weekText(selected) + (selected === plan.examDate ? ' · 考试日' : ''),
+        minutes: sd ? P.fmtDuration(dayMinutes(sd)) : '',
+        task: task(plan, sd),
+        empty: P.isRest(selected, plan.restDays) && !sd ? '休息日，这一天没有安排任务' : '这一天没有安排任务'
+      } : null
+    };
+  }
+
+  // 资料是否还缺时长 / 页数：缺了就不能排期
+  function needFill(m) { return !(m.minutes > 0) || (m.type !== 'video' && !(m.pages > 0)); }
+
+  // 资料页的摘要：份数、总时长、还有几份要补
+  function materialsSummary(materials) {
+    var fill = materials.filter(needFill).length;
+    return {
+      count: materials.length,
+      total: P.fmtDuration(P.totalMinutes(materials)),
+      fill: fill,
+      fillText: fill ? '有' + fill + '份资料要补时长或页数' : ''
+    };
+  }
+
+  // 草稿里的资料和已生成计划里的是否一致：份数、顺序、每份的时长或页数
+  function materialsChanged(draft, plan) {
+    if (!plan) return draft.length > 0;
+    var a = plan.materials;
+    if (a.length !== draft.length) return true;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id !== draft[i].id || a[i].minutes !== draft[i].minutes || (a[i].pages || 0) !== (draft[i].pages || 0)) return true;
+    }
+    return false;
+  }
+
+  function stats(plan, todayStr) {
+    var s = P.stats(plan, todayStr);
+    return {
+      progress: s.progress,
+      studied: P.fmtDuration(s.studied),
+      total: P.fmtDuration(s.total),
+      blocks: [
+        { label: '当前连续打卡', v: s.streak, unit: '天' },
+        { label: '历史最长', v: s.longest, unit: '天' },
+        { label: '已打卡', v: s.checked, unit: '天' },
+        { label: '漏学', v: s.missed, unit: '次' },
+        // 日期拆成「数字 + 单位」，和上面「4 天」同样的大数字小单位排法
+        { label: '预计完成', parts: dateParts(s.finish), red: s.overExam },
+        { label: '考试日期', parts: dateParts(plan.examDate), red: true }
+      ],
+      formula: '总进度 = 已打卡学习量 ÷ 全部资料学习量（' + P.fmtDuration(s.studiedCurrent) + ' ÷ ' + P.fmtDuration(s.total) +
+        '）；休息日不打断连续打卡，漏学会打断。',
+      logs: plan.logs.slice().reverse().map(function (l) {
+        return { date: cnDate(l.date), text: logText(l), over: l.overExam };
+      })
+    };
+  }
+
+  // 创建页：生成前的提示和排期预览
+  function preview(a, input, planLike) {
+    if (!a) return null;
+    if (a.error) return { result: { cls: 'red', text: a.error } };
+    var res = a.feasible
+      ? { cls: 'green', text: '可以完成：需要' + a.scheduledDays + '个学习日，考试前有' + a.availDays + '个可用学习日。' }
+      : { cls: 'red', text: '排不下：需要' + a.scheduledDays + '个学习日，考试前只有' + a.availDays + '个可用学习日。' };
+    var ctx = planLike || { materials: input.materials };
+    return {
+      result: res,
+      feasible: a.feasible,
+      alert: a.feasible ? '' : (a.requiredDaily
+        ? '学完需要每天' + a.requiredDaily + '分钟，你填的是' + input.dailyMinutes + '分钟'
+        : '即使每天学10小时也学不完，你填的是每天' + input.dailyMinutes + '分钟'),
+      requiredDaily: a.requiredDaily,
+      blocks: [
+        { label: '总学习量', value: P.fmtDuration(a.total) },
+        { label: '每日时长', value: P.fmtDuration(input.dailyMinutes) },
+        { label: '需要学习日', value: a.scheduledDays + '天' },
+        { label: '考试前可用学习日', value: a.availDays + '天' }
+      ],
+      days: a.days.map(function (d) {
+        return { date: cnDate(d.date) + ' ' + weekText(d.date), overdue: d.overdue, items: items(ctx, d.items) };
+      }),
+      sheet: sheet(a, input)
+    };
+  }
+
+  // 学习页：一天里的某一份资料，这次从哪学到哪、在整份资料里的位置
+  function study(plan, date, idx) {
+    var d = null;
+    plan.days.forEach(function (x) { if (x.date === date && (!d || d.status === 'missed')) d = x; });
+    if (!d || !d.items[idx]) return null;
+    var it = d.items[idx];
+    var m = P.findMaterial(plan, it.mid);
+    var video = it.unit === 'min';
+    var total = m ? (video ? m.minutes : m.pages) : it.to;
+    var start = video ? it.from : it.from - 1;
+    return {
+      title: m ? m.title : '已移除的资料', path: m ? m.path : '', video: video,
+      kind: video ? '视频' : '文件', range: P.itemRange(it), minutes: Math.round(it.minutes),
+      from: it.from, to: it.to, total: total,
+      totalText: video ? P.fmtDuration(total) : total + '页',
+      wasPct: Math.round(start / total * 1000) / 10,
+      segPct: Math.round((it.to - start) / total * 1000) / 10,
+      dayText: cnDate(date) + ' ' + weekText(date), status: d.status
+    };
+  }
+
+  // 生成成功后弹出的结果面板：一句结论 + 前三天排期
+  function sheet(a, input) {
+    if (!a.days.length) return null;
+    var last = a.days[a.days.length - 1].date;
+    var gap = P.diffDays(last, input.examDate);
+    var over = gap <= 0;
+    return {
+      over: over,
+      title: over ? '学不完，比考试晚' + (1 - gap) + '天' : '能学完，比考试早' + gap + '天',
+      sub: '需要' + a.scheduledDays + '个学习日 · ' + cnDate(last) + '学完 · 已自动保存到网盘',
+      more: a.days.length > 3 ? '后面还有' + (a.days.length - 3) + '天，在日历里看' : ''
+    };
+  }
+
+  // 网盘式文件列表
+  function browser(list, checked, addedIds) {
+    var files = list.filter(function (f) { return !f.isdir; });
+    var selectable = files.filter(function (f) { return !addedIds['m' + f.path]; });
+    var nChecked = selectable.filter(function (f) { return checked[f.path]; }).length;
+    return {
+      rows: list.map(function (f) {
+        var added = !f.isdir && !!addedIds['m' + f.path];
+        var ext = f.isdir ? '' : (f.name.match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
+        // 图标按网盘的习惯分色：文件夹黄、视频紫、PDF 红、Word 蓝、PPT 橙
+        var icon = f.isdir ? 'dir' : f.type === 'video' ? 'video' : ext === 'pdf' ? 'pdf' : /^docx?$/.test(ext) ? 'word' : /^pptx?$/.test(ext) ? 'ppt' : 'file';
+        return {
+          path: f.path, isdir: f.isdir, type: f.type, added: added, icon: icon,
+          badge: { pdf: 'PDF', word: 'W', ppt: 'P', file: '文' }[icon] || '',
+          // 和网盘列表一样：完整文件名，第二行是修改时间和大小
+          name: f.name,
+          checked: !!checked[f.path] && !added,
+          size: f.isdir ? '-' : fmtSize(f.size), mtime: f.mtime || ''
+        };
+      }),
+      allState: nChecked === 0 ? 'none' : (nChecked === selectable.length ? 'all' : 'part'),
+      selectableCount: selectable.length,
+      empty: files.length === 0 && !list.some(function (f) { return f.isdir; })
+    };
+  }
+
+  function crumbs(path) {
+    var out = [{ name: '全部文件', path: '/' }];
+    var acc = '';
+    path.split('/').filter(Boolean).forEach(function (seg) { acc += '/' + seg; out.push({ name: seg, path: acc }); });
+    return out;
+  }
+
+  // 资料卡：时长拆成时、分两个输入框；读不到的资料手填完就不再标红
+  // 显示顺序：后添加的一批在上面，同一批内保持网盘里的顺序；idx 指回草稿里的位置
+  function draftCards(materials) {
+    return materials.map(function (m, i) { return { m: m, i: i }; })
+      .sort(function (a, b) { return (b.m.addedAt || 0) - (a.m.addedAt || 0) || a.i - b.i; })
+      .map(function (x) { return card(x.m, x.i); });
+  }
+  function card(m, idx) {
+    var mins = Math.round(m.minutes || 0);
+    var video = m.type === 'video';
+    var read = m.readOk !== false;
+    var fill = needFill(m);
+    var amount = video ? P.fmtDuration(mins) : m.pages + '页 · 预计' + P.fmtDuration(mins);
+    return {
+      id: m.id, idx: idx, title: m.title, type: m.type, kind: video ? '视频' : '文件', path: m.path,
+      readOk: read, fill: fill,
+      // 读到的：直接写总量；读不到还没填：写原因（标红）；读不到但已手填：写「已手填」
+      status: fill ? m.readText : (read ? amount : '已手填 · ' + amount),
+      h: mins ? Math.floor(mins / 60) : '', m: mins ? mins % 60 : '', pages: m.pages || ''
+    };
+  }
+
+  return {
+    today: today, calendar: calendar, stats: stats, preview: preview,
+    browser: browser, crumbs: crumbs, draftCards: draftCards, weekText: weekText, cnDate: cnDate, study: study, materialsSummary: materialsSummary, materialsChanged: materialsChanged, needFill: needFill
+  };
+});
+
+}
+};</script>
+<script>// 网页预览运行时：在浏览器里直接跑 miniprogram/ 下的 WXML、WXSS 和页面 JS。
+// 只实现本项目用到的组件和 wx 接口，不是通用的小程序模拟器。
+(function () {
+  var SRC = window.__MP_SRC; // 由 tools/build-preview.js 注入：{ files: {path: text}, images: {path: dataURL} }
+  var RPX = 0.5; // 375 宽的手机上 1rpx = 0.5px
+
+  // ---------- 模块 ----------
+  var defs = window.__MP_DEFS, cache = {};
+  function norm(path) {
+    var out = [];
+    path.split('/').forEach(function (s) {
+      if (s === '..') out.pop(); else if (s && s !== '.') out.push(s);
+    });
+    return out.join('/');
+  }
+  function dirOf(p) { return p.split('/').slice(0, -1).join('/'); }
+  function load(path) {
+    path = norm(path);
+    if (!/\.js$/.test(path)) path += '.js';
+    if (cache[path]) return cache[path].exports;
+    var mod = { exports: {} };
+    cache[path] = mod;
+    if (!defs[path]) throw new Error('找不到模块 ' + path);
+    defs[path](function (p) { return load(p.charAt(0) === '/' ? p : dirOf(path) + '/' + p); }, mod, mod.exports);
+    return mod.exports;
+  }
+
+  // ---------- WXSS → CSS ----------
+  function convertCss(css, scope) {
+    css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    var out = '';
+    css.replace(/([^{}]+)\{([^{}]*)\}/g, function (_, sel, body) {
+      var sels = sel.split(',').map(function (s) {
+        s = s.trim();
+        s = s.replace(/(^|[\s>+~])(view|text|input|button|picker|scroll-view)(?=$|[\s.:#\[>+~])/g, '$1.wx-$2');
+        if (s === 'page') return scope ? '.' + scope : '.wx-page';
+        return scope ? '.' + scope + ' ' + s : s;
+      });
+      body = body.replace(/(-?\d*\.?\d+)rpx/g, function (m, n) { return (parseFloat(n) * RPX) + 'px'; })
+        .replace(/env\(safe-area-inset-bottom\)/g, 'var(--sab)')
+        .replace(/(\d*\.?\d+)vh/g, 'calc(var(--vh) * $1)'); // vh 按手机屏高算，不按浏览器窗口
+      out += sels.join(', ') + ' {' + body + '}\n';
+    });
+    return out;
+  }
+
+  // ---------- WXML 解析 ----------
+  var TAG_RE = /<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s=>\/]+(?:\s*=\s*"[^"]*")?)*)\s*(\/?)>/g;
+  var ATTR_RE = /([^\s=>\/]+)(?:\s*=\s*"([^"]*)")?/g;
+  function parseWxml(src) {
+    src = src.replace(/<!--[\s\S]*?-->/g, '');
+    var root = { tag: '#root', attrs: {}, children: [] }, stack = [root], last = 0, m;
+    function text(t) {
+      if (!t.trim()) return;
+      if (/\n/.test(t)) t = t.trim();
+      stack[stack.length - 1].children.push({ text: t });
+    }
+    TAG_RE.lastIndex = 0;
+    while ((m = TAG_RE.exec(src))) {
+      text(src.slice(last, m.index));
+      last = TAG_RE.lastIndex;
+      if (m[1]) { stack.pop(); continue; }
+      var attrs = {}, a;
+      ATTR_RE.lastIndex = 0;
+      while ((a = ATTR_RE.exec(m[3]))) attrs[a[1]] = a[2] === undefined ? '' : a[2];
+      var node = { tag: m[2], attrs: attrs, children: [] };
+      stack[stack.length - 1].children.push(node);
+      if (!m[4] && m[2] !== 'input' && m[2] !== 'import') stack.push(node);
+    }
+    text(src.slice(last));
+    return root;
+  }
+
+  // ---------- 表达式 ----------
+  var fnCache = {};
+  function evalExpr(expr, scope) {
+    var f = fnCache[expr];
+    if (!f) f = fnCache[expr] = new Function('s', 'with(s){return (' + expr + ')}');
+    var proxy = new Proxy(scope, {
+      has: function (t, k) { return typeof k === 'string' && !(k in window && !(k in t)); },
+      get: function (t, k) { return k === Symbol.unscopables ? undefined : t[k]; }
+    });
+    try { return f(proxy); } catch (e) { return undefined; }
+  }
+  function interp(str, scope) {
+    if (str === undefined) return undefined;
+    var whole = /^\{\{([\s\S]*)\}\}$/.exec(str.trim());
+    if (whole && whole[1].indexOf('}}') < 0) return evalExpr(whole[1], scope);
+    return str.replace(/\{\{([\s\S]*?)\}\}/g, function (_, e) {
+      var v = evalExpr(e, scope);
+      return v === undefined || v === null ? '' : String(v);
+    });
+  }
+  // ---------- 渲染：WXML AST + data → DOM ----------
+  var templates = {};
+  var BOOL_ATTRS = { disabled: 1, 'scroll-x': 1 };
+  function camel(s) { return s.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); }); }
+
+  function renderChildren(nodes, scope, parent) {
+    var prevCond = null; // 上一个 wx:if / wx:elif 是否已经成立
+    nodes.forEach(function (n) {
+      if (n.text !== undefined) {
+        prevCond = null;
+        parent.appendChild(document.createTextNode(interp(n.text, scope)));
+        return;
+      }
+      var at = n.attrs;
+      if ('wx:elif' in at) {
+        if (prevCond !== false) return; // 前面已有分支成立
+        prevCond = !!interp(at['wx:elif'], scope);
+        if (prevCond) renderNode(n, scope, parent);
+        return;
+      }
+      if ('wx:else' in at) {
+        var show = prevCond === false;
+        prevCond = null;
+        if (show) renderNode(n, scope, parent);
+        return;
+      }
+      if ('wx:for' in at) {
+        prevCond = null;
+        var list = interp(at['wx:for'], scope) || [];
+        var itemName = at['wx:for-item'] || 'item', idxName = at['wx:for-index'] || 'index';
+        list.forEach(function (it, i) {
+          var s = Object.create(scope);
+          s[itemName] = it; s[idxName] = i;
+          if ('wx:if' in at && !interp(at['wx:if'], s)) return;
+          renderNode(n, s, parent, true);
+        });
+        return;
+      }
+      if ('wx:if' in at) {
+        var c = !!interp(at['wx:if'], scope);
+        prevCond = c;
+        if (c) renderNode(n, scope, parent, true);
+        return;
+      }
+      prevCond = null;
+      renderNode(n, scope, parent, true);
+    });
+  }
+
+  function renderNode(n, scope, parent) {
+    var at = n.attrs, tag = n.tag;
+    if (tag === 'import' || tag === 'template' && at.name) return;
+    if (tag === 'block') { renderChildren(n.children, scope, parent); return; }
+    if (tag === 'template') {
+      var tpl = templates[at.is];
+      var d = at.data ? evalExpr('{' + at.data.replace(/^\{\{|\}\}$/g, '') + '}', scope) : {};
+      if (tpl) renderChildren(tpl.children, d, parent);
+      return;
+    }
+    var html = { view: 'div', text: 'span', button: 'button', input: 'input', picker: 'div', 'scroll-view': 'div', image: 'img' }[tag] || 'div';
+    var el = document.createElement(html);
+    var cls = 'wx-' + tag + (at['class'] ? ' ' + interp(at['class'], scope) : '');
+    el.className = cls.replace(/\s+/g, ' ').trim();
+    var ds = {}, h = {};
+    Object.keys(at).forEach(function (k) {
+      if (k.indexOf('wx:') === 0 || k === 'class') return;
+      var v = interp(at[k], scope);
+      if (k.indexOf('data-') === 0) { ds[camel(k.slice(5))] = v; return; }
+      var ev = /^(bind|catch):?(\w+)$/.exec(k);
+      if (ev) { h[ev[2]] = { name: v, stop: ev[1] === 'catch' }; return; }
+      if (k === 'hover-class') { el.__hover = v; return; }
+      if (k === 'scroll-into-view') { el.__into = v; return; }
+      if (BOOL_ATTRS[k]) { if (v === '' || (v && v !== 'false')) el.setAttribute(k, ''); return; }
+      if (tag === 'input' && k === 'value') { el.__value = v === undefined || v === null ? '' : String(v); return; }
+      if (tag === 'input' && k === 'type') { el.setAttribute('type', 'text'); if (v === 'number') el.setAttribute('inputmode', 'numeric'); return; }
+      if (tag === 'input' && k === 'maxlength') { el.setAttribute('maxlength', v); return; }
+      if (tag === 'image' && k === 'src') { el.setAttribute('src', SRC.images[String(v).replace(/^\//, '')] || v); el.setAttribute('alt', ''); return; }
+      if (tag === 'image' && k === 'mode') { if (v === 'aspectFit') el.style.objectFit = 'contain'; else if (v === 'aspectFill') el.style.objectFit = 'cover'; return; }
+      if (k === 'style') { el.setAttribute('style', String(v).replace(/(-?\d*\.?\d+)rpx/g, function (m, x) { return parseFloat(x) * RPX + 'px'; })); return; }
+      if (v !== undefined && v !== false && v !== null) el.setAttribute(k, v === true ? '' : v);
+    });
+    if (tag === 'picker') { el.__picker = { mode: at.mode, value: interp(at.value, scope), start: interp(at.start, scope) }; }
+    if (tag === 'input') el.value = el.__value || '';
+    el.__ds = ds; el.__h = h;
+    renderChildren(n.children, scope, el);
+    parent.appendChild(el);
+  }
+
+  // 把新树就地打到旧树上，避免整页重建（输入框不丢焦点）
+  function patch(oldEl, newEl) {
+    var oc = oldEl.childNodes, nc = Array.prototype.slice.call(newEl.childNodes);
+    for (var i = 0; i < nc.length; i++) {
+      var o = oc[i], n = nc[i];
+      if (!o) { oldEl.appendChild(n); continue; }
+      if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { oldEl.replaceChild(n, o); continue; }
+      if (n.nodeType === 3) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; continue; }
+      var k;
+      for (k = o.attributes.length - 1; k >= 0; k--) {
+        var name = o.attributes[k].name;
+        if (!n.hasAttribute(name)) o.removeAttribute(name);
+      }
+      for (k = 0; k < n.attributes.length; k++) {
+        var a = n.attributes[k];
+        if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+      }
+      // 和小程序一样：只有绑定的值变了才改输入框内容
+      if (o.nodeName === 'INPUT' && o.__value !== n.__value) o.value = n.__value || '';
+      ['__ds', '__h', '__hover', '__into', '__picker', '__value'].forEach(function (p) { o[p] = n[p]; });
+      patch(o, n);
+    }
+    while (oc.length > nc.length) oldEl.removeChild(oc[oc.length - 1]);
+  }
+  // ---------- 页面 ----------
+  var appJson = JSON.parse(SRC.files['app.json']);
+  var tabPaths = appJson.tabBar.list.map(function (t) { return t.pagePath; });
+  var pageDefs = {}, currentDef = null;
+  window.Page = function (conf) { pageDefs[currentDef] = conf; };
+  window.App = function (conf) { window.__app = conf; };
+  window.getApp = function () { return window.__app; };
+
+  var styleEl = document.createElement('style');
+  document.head.appendChild(styleEl);
+  var cssDone = {};
+  function addCss(path, scope) {
+    if (cssDone[path] || !SRC.files[path]) return;
+    cssDone[path] = 1;
+    styleEl.textContent += convertCss(SRC.files[path], scope);
+  }
+  function scopeName(route) { return 'p-' + route.split('/').pop(); }
+
+  function loadPage(route) {
+    if (!pageDefs[route]) { currentDef = route; load(route + '.js'); }
+    addCss(route + '.wxss', scopeName(route));
+    var ast = parseWxml(SRC.files[route + '.wxml']);
+    ast.children.forEach(function (n) {
+      if (n.tag === 'template' && n.attrs.name) templates[n.attrs.name] = n; // 同一文件里定义的模板
+      if (n.tag === 'import') {
+        var p = norm(dirOf(route) + '/' + n.attrs.src);
+        parseWxml(SRC.files[p]).children.forEach(function (t) { if (t.tag === 'template') templates[t.attrs.name] = t; });
+      }
+    });
+    var json = SRC.files[route + '.json'] ? JSON.parse(SRC.files[route + '.json']) : {};
+    return { ast: ast, conf: pageDefs[route], json: json };
+  }
+
+  var stack = [], tabInstances = {}, areaBox;
+  function createInstance(route, query) {
+    var def = loadPage(route);
+    var inst = {};
+    Object.keys(def.conf).forEach(function (k) { if (k !== 'data') inst[k] = def.conf[k]; });
+    inst.data = JSON.parse(JSON.stringify(def.conf.data || {}));
+    inst.route = route;
+    inst.__def = def;
+    var area = document.createElement('div');
+    area.className = 'area';
+    var scroller = document.createElement('div');
+    scroller.className = 'scroller';
+    var root = document.createElement('div');
+    root.className = 'wx-page ' + scopeName(route);
+    scroller.appendChild(root);
+    area.appendChild(scroller);
+    areaBox.appendChild(area);
+    inst.__area = area; inst.__scroller = scroller; inst.__root = root;
+    inst.setData = function (obj, cb) {
+      Object.keys(obj).forEach(function (k) { inst.data[k] = obj[k]; });
+      render(inst);
+      if (cb) cb();
+    };
+    bindEvents(inst);
+    render(inst);
+    if (inst.onLoad) inst.onLoad(query || {});
+    return inst;
+  }
+  function render(inst) {
+    var tmp = document.createElement('div');
+    renderChildren(inst.__def.ast.children, inst.data, tmp);
+    patch(inst.__root, tmp);
+    Array.prototype.forEach.call(inst.__root.querySelectorAll('.wx-scroll-view'), function (sv) {
+      var t = sv.__into && sv.querySelector('#' + sv.__into);
+      if (t) sv.scrollLeft = t.offsetLeft - 40;
+    });
+  }
+  function current() { return stack[stack.length - 1]; }
+  window.getCurrentPages = function () { return stack.slice(); };
+  function show(inst) {
+    Array.prototype.forEach.call(areaBox.children, function (a) { a.style.display = a === inst.__area ? '' : 'none'; });
+    var title = inst.__def.json.navigationBarTitleText || appJson.window.navigationBarTitleText;
+    document.getElementById('nav-title').textContent = title;
+    document.getElementById('nav-back').style.visibility = stack.length > 1 ? 'visible' : 'hidden';
+    var isTab = tabPaths.indexOf(inst.route) >= 0;
+    document.getElementById('tabbar').style.display = isTab ? '' : 'none';
+    document.querySelector('.phone').classList.toggle('no-tab', !isTab);
+    document.querySelector('.phone').classList.toggle('nav-custom', inst.__def.json.navigationStyle === 'custom');
+    renderTabBar(inst.route);
+    if (inst.onShow) inst.onShow();
+  }
+  function switchTab(route) {
+    var prev = current();
+    if (prev && prev.onHide) prev.onHide();
+    while (stack.length) {
+      var top = stack.pop();
+      if (tabPaths.indexOf(top.route) < 0) { if (top.onUnload) top.onUnload(); top.__area.remove(); }
+    }
+    var inst = tabInstances[route] || (tabInstances[route] = createInstance(route));
+    stack = [inst];
+    show(inst);
+  }
+  function routeOf(url) { return url.split('?')[0].replace(/^\//, ''); }
+  // ---------- 事件 ----------
+  function ev(el, extra) {
+    var e = { type: extra.type, currentTarget: { dataset: el.__ds || {}, id: el.id }, target: { dataset: el.__ds || {} }, detail: extra.detail || {} };
+    if (extra.touches) { e.touches = extra.touches; e.changedTouches = extra.touches; }
+    return e;
+  }
+  function fire(inst, el, type, detail, touches) {
+    var h = el.__h && el.__h[type];
+    if (!h || !h.name || typeof inst[h.name] !== 'function') return false;
+    inst[h.name](ev(el, { type: type, detail: detail, touches: touches }));
+    return h.stop;
+  }
+  function bindEvents(inst) {
+    var root = inst.__root;
+    root.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== root) {
+        if (el.__picker) { openPicker(inst, el); return; }
+        if (fire(inst, el, 'tap', {})) return;
+        el = el.parentNode;
+      }
+    });
+    root.addEventListener('input', function (e) {
+      if (e.target.__h) fire(inst, e.target, 'input', { value: e.target.value });
+    });
+    root.addEventListener('focusout', function (e) {
+      if (e.target.__h) fire(inst, e.target, 'blur', { value: e.target.value });
+    });
+    // 用指针事件模拟小程序的 touchstart / touchmove / touchend
+    var touchEl = null;
+    function pt(e) { return [{ clientX: e.clientX, clientY: e.clientY, pageX: e.clientX, pageY: e.clientY }]; }
+    function up(el, type) { while (el && el !== root) { if (el.__h && el.__h[type]) return el; el = el.parentNode; } return null; }
+    root.addEventListener('pointerdown', function (e) {
+      touchEl = up(e.target, 'touchstart') || up(e.target, 'touchmove') || up(e.target, 'touchend');
+      if (touchEl) fire(inst, touchEl, 'touchstart', {}, pt(e));
+    });
+    root.addEventListener('pointermove', function (e) { if (touchEl) fire(inst, touchEl, 'touchmove', {}, pt(e)); });
+    ['pointerup', 'pointercancel'].forEach(function (t) {
+      root.addEventListener(t, function (e) {
+        if (!touchEl) return;
+        var el = touchEl; touchEl = null;
+        fire(inst, el, t === 'pointerup' ? 'touchend' : 'touchcancel', {}, pt(e));
+      });
+    });
+    var hovered = null;
+    root.addEventListener('pointerdown', function (e) {
+      var el = e.target;
+      while (el && el !== root && !el.__hover) el = el.parentNode;
+      if (el && el !== root) { hovered = el; el.classList.add(el.__hover); }
+    });
+    function clear() { if (hovered) { hovered.classList.remove(hovered.__hover); hovered = null; } }
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { root.addEventListener(t, clear); });
+  }
+  function openPicker(inst, el) {
+    var p = el.__picker;
+    var input = document.createElement('input');
+    input.type = 'date';
+    input.value = p.value || '';
+    if (p.start) input.min = p.start;
+    input.style.cssText = 'position:absolute;opacity:0;pointer-events:none;left:50%;top:50%';
+    document.querySelector('.phone').appendChild(input);
+    input.addEventListener('change', function () {
+      if (input.value) fire(inst, el, 'change', { value: input.value });
+      input.remove();
+    });
+    input.addEventListener('blur', function () { setTimeout(function () { input.remove(); }, 300); });
+    if (input.showPicker) { try { input.showPicker(); } catch (e) { input.focus(); } } else input.focus();
+  }
+
+  // ---------- 底部 tabBar ----------
+  function renderTabBar(route) {
+    var bar = document.getElementById('tabbar');
+    bar.innerHTML = '';
+    appJson.tabBar.list.forEach(function (t) {
+      var on = t.pagePath === route;
+      var item = document.createElement('div');
+      item.className = 'tab' + (on ? ' on' : '');
+      item.setAttribute('role', 'tab');
+      item.setAttribute('aria-selected', on ? 'true' : 'false');
+      item.innerHTML = '<img alt="" src="' + SRC.images[on ? t.selectedIconPath : t.iconPath] + '"><span>' + t.text + '</span>';
+      item.style.color = on ? appJson.tabBar.selectedColor : appJson.tabBar.color;
+      item.onclick = function () { if (!on) switchTab(t.pagePath); };
+      bar.appendChild(item);
+    });
+  }
+
+  // ---------- wx 接口 ----------
+  var toastTimer = null;
+  function toast(opt, loading) {
+    var box = document.getElementById('toast');
+    clearTimeout(toastTimer);
+    var icon = loading ? 'loading' : (opt.icon || 'success');
+    box.className = 'toast show ' + (icon === 'none' ? 'text' : 'icon');
+    box.innerHTML = (icon === 'none' ? '' : '<div class="toast-icon ' + icon + '"></div>') + '<div class="toast-text"></div>';
+    box.querySelector('.toast-text').textContent = opt.title || '';
+    document.getElementById('toast-mask').style.display = opt.mask || loading ? 'block' : 'none';
+    if (!loading) toastTimer = setTimeout(hideToast, opt.duration || 1500);
+  }
+  function hideToast() {
+    document.getElementById('toast').className = 'toast';
+    document.getElementById('toast-mask').style.display = 'none';
+  }
+  window.wx = {
+    getStorageSync: function (k) { var v = localStorage.getItem('mp:' + k); return v ? JSON.parse(v) : ''; },
+    setStorageSync: function (k, v) { localStorage.setItem('mp:' + k, JSON.stringify(v)); },
+    removeStorageSync: function (k) { localStorage.removeItem('mp:' + k); },
+    showToast: function (o) { toast(o || {}, false); },
+    hideToast: hideToast,
+    showLoading: function (o) { toast(o || {}, true); },
+    hideLoading: hideToast,
+    showModal: function (o) {
+      var m = document.getElementById('modal');
+      m.querySelector('.m-title').textContent = o.title || '';
+      m.querySelector('.m-title').style.display = o.title ? '' : 'none';
+      m.querySelector('.m-content').textContent = o.content || '';
+      var ok = m.querySelector('.m-ok'), cancel = m.querySelector('.m-cancel');
+      ok.textContent = o.confirmText || '确定';
+      ok.style.color = o.confirmColor || '#576b95';
+      cancel.textContent = o.cancelText || '取消';
+      cancel.style.display = o.showCancel === false ? 'none' : '';
+      m.className = 'modal show';
+      function done(confirm) {
+        m.className = 'modal';
+        ok.onclick = cancel.onclick = null;
+        if (o.success) o.success({ confirm: confirm, cancel: !confirm });
+      }
+      ok.onclick = function () { done(true); };
+      cancel.onclick = function () { done(false); };
+    },
+    navigateTo: function (o) {
+      var route = routeOf(o.url);
+      var q = {};
+      (o.url.split('?')[1] || '').split('&').forEach(function (kv) { if (kv) q[kv.split('=')[0]] = decodeURIComponent(kv.split('=')[1] || ''); });
+      var prev = current();
+      if (prev && prev.onHide) prev.onHide();
+      var inst = createInstance(route, q);
+      stack.push(inst);
+      show(inst);
+    },
+    navigateBack: function () {
+      if (stack.length < 2) return;
+      var top = stack.pop();
+      if (top.onUnload) top.onUnload();
+      top.__area.remove();
+      show(current());
+    },
+    switchTab: function (o) { switchTab(routeOf(o.url)); },
+    hideTabBar: function () { document.querySelector('.phone').classList.add('tab-hidden'); },
+    showTabBar: function () { document.querySelector('.phone').classList.remove('tab-hidden'); },
+    createSelectorQuery: function () {
+      var scope = document, jobs = [];
+      var q = {
+        in: function (page) { if (page && page.__root) scope = page.__root; return q; },
+        select: function (sel) {
+          return { boundingClientRect: function (cb) {
+            jobs.push(function () {
+              var el = scope.querySelector(sel);
+              var b = el && el.getBoundingClientRect();
+              cb(b ? { left: b.left, top: b.top, width: b.width, height: b.height, right: b.right, bottom: b.bottom } : null);
+            });
+            return q;
+          } };
+        },
+        exec: function () { jobs.forEach(function (j) { j(); }); }
+      };
+      return q;
+    },
+    setNavigationBarTitle: function (o) { document.getElementById('nav-title').textContent = o.title || ''; },
+    pageScrollTo: function (o) {
+      var inst = current(), top = o.scrollTop || 0;
+      if (o.selector) {
+        var t = inst.__root.querySelector(o.selector);
+        if (!t) return;
+        top = t.getBoundingClientRect().top - inst.__scroller.getBoundingClientRect().top + inst.__scroller.scrollTop - 8;
+      }
+      inst.__scroller.scrollTo({ top: top, behavior: o.duration ? 'smooth' : 'auto' });
+    },
+  };
+
+  // ---------- 启动 ----------
+  window.__mp = {
+    switchTab: switchTab,
+    navigateTo: function (url) { wx.navigateTo({ url: url }); },
+    current: current
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    areaBox = document.getElementById('areas');
+    addCss('app.wxss', '');
+    document.getElementById('nav-back').onclick = function () { wx.navigateBack(); };
+    load('app.js');
+    if (window.__app && window.__app.onLaunch) window.__app.onLaunch();
+    var start = (location.hash || '').replace('#', '');
+    var first = appJson.pages[0];
+    if (tabPaths.indexOf('pages/' + start + '/' + start) >= 0) switchTab('pages/' + start + '/' + start);
+    else if (tabPaths.indexOf(first) < 0) {
+      // 启动页不是 tab（比如首次引导）：onLoad 里可能已经 switchTab 走了，那就不再显示它
+      var inst = createInstance(first);
+      if (stack.length) inst.__area.remove();
+      else { stack = [inst]; show(inst); }
+    } else switchTab(first);
+  });
+})();
+</script>
+</body>
+</html>

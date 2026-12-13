@@ -265,15 +265,17 @@ export default function Hero() {
               clickRipple
             />
           </div>
+          <div className="broadcast"><small>You're watching</small><strong>HE MU CHANNEL.</strong>
+          <span>Product Management / AI / Design</span></div>
           <p className="intro-scroll-copy">
-            Scroll to explore
+            Scroll to tune in
             <svg className="intro-scroll-hand" viewBox="0 0 24 16" aria-hidden="true">
               <path d="M1 6.5h4v7H1z M5 7l4-3 4.5.4h7.7a1.4 1.4 0 0 1 0 2.8h-6.4l.6 1.4-.7 1.5.1 1.4-1.6 1.8-4.3.4L5 12.5 M9 4l2.1 3.4 2.9.8 M10 10.2l4.6.4 M9.7 12l4.1.4" />
             </svg>
           </p>
         </div>
 
-        <div className="intro-crt" aria-hidden="true" />
+        <div className="air">● ON AIR</div><div className="intro-crt" aria-hidden="true" />
         <div className="intro-glow" aria-hidden="true" />
       </div>
     </section>

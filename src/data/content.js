@@ -2,7 +2,7 @@ import { assetPath } from '../lib/assetPath'
 
 export const profile = {
   name: '何霂',
-  roles: ['产品经理', 'AI 设计师'],
+  roles: ['产品经理', 'AI 创作者'],
   headline: ['用产品思维', '定义 AI 时代的体验'],
   intro:
     '北京师范大学艺术设计硕士，产品设计学士。专注 AI 生态产品与体验设计，擅长把模糊的需求拆解成可验证的方案——从用户调研、需求定义，到用 AI 工具快速搭建可交互 Demo，再协同研发与 QA 推动落地。',
@@ -22,10 +22,10 @@ export const profile = {
 
 export const nav = [
   { id: 'hero', label: '首页' },
-  { id: 'project-orbit', label: '设计作品' },
   { id: 'profile', label: '关于我' },
   { id: 'journey', label: '实习经历' },
-  { id: 'lab', label: 'AI 实验室' },
+  { id: 'lab', label: 'AI 产品与 AI Coding' },
+  { id: 'studio', label: 'AI 影像与设计作品' },
   { id: 'contact', label: '联系我' },
 ]
 
@@ -352,7 +352,7 @@ export const codingWorks = [
   },
   {
     title: '学习计划小程序',
-    text: '网盘里的课程，按考试日期自动排成每天的任务。',
+    text: '根据考试日期、每天可用时间和休息日，把课程拆成每天的学习任务。',
     images: [{ src: assetPath('/journey/study-plan.jpg'), alt: '学习计划小程序四个引导页' }],
   },
 ]

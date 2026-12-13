@@ -16,10 +16,10 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <ProjectOrbit />
         <Profile />
         <Journey />
         <AILab />
+        <ProjectOrbit />
         <Contact />
       </main>
     </>

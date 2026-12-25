@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小咪 · 老人端高保真原型</title>
+<!--
+交给 Codex：以此 HTML 为老人端视觉基准。保留 Bento 首页、三个功能模块、独立作品页、
+单任务编辑和授权确认。勿把语音助手做成手机聊天页；音响仍是自然交互主入口。
+图标为用户提供的原始 WebP，已内嵌。封面插画是离线占位，可由项目真实照片替换。
+本文件仅为前端交互原型，demo 数据 / localStorage 不是生产后端。
+接入真实作品接口、语音编辑、朗读、权限及版本控制后才能对外宣称功能完成。
+-->
+<style>
+:root{
+  --canvas:#fbfbfc;
+  --surface:#ffffff;
+  --ink:#1e2630;
+  --brand:#203854;
+  --brand-hover:#172b42;
+  --sub:#525d69;
+  --blue:#e2eaf7;
+  --blue-line:rgba(32,56,84,.12);
+  --peach:#f6e2d5;
+  --peach-line:rgba(116,75,53,.13);
+  --sand:#f5ebd0;
+  --sand-line:rgba(102,83,45,.14);
+  --border:rgba(30,38,48,.09);
+  --r:24px;
+  --g:16px;
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+  --ease-press:cubic-bezier(0.23,1,0.32,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 18% 12%,#f4f6fa 0%,transparent 52%),
+    radial-gradient(circle at 84% 88%,#dfe6ef 0%,transparent 55%),
+    #e7ecf2;
+  color:var(--ink);
+  font:18px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{
+  cursor:pointer;
+  color:inherit;
+  min-height:48px;
+  border:0;
+  touch-action:manipulation;
+  transition:transform 120ms var(--ease-press),box-shadow 160ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out);
+}
+button:active:not(:disabled){transform:scale(.975)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid #c98a1c;
+  outline-offset:2px;
+}
+h1,h2,h3,p{margin:0}
+h1{
+  font:700 32px/1.25 "Songti SC","Noto Serif CJK SC","PingFang SC",serif;
+  letter-spacing:-.02em;
+  color:var(--brand);
+}
+h2{font-size:21px;line-height:1.32;letter-spacing:-.015em;font-weight:700}
+h3{font-size:19.5px;line-height:1.35;font-weight:700}
+small,.small{font-size:15.5px;line-height:1.45;color:var(--sub);font-variant-numeric:tabular-nums}
+
+/* Refined Device Shell */
+.screen{
+  max-width:410px;
+  margin:24px auto;
+  background:var(--canvas);
+  border:6px solid #1d2633;
+  border-radius:42px;
+  min-height:826px;
+  overflow:hidden;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.7),
+    0 28px 72px -18px rgba(24,42,66,.26),
+    0 8px 20px -10px rgba(24,42,66,.12);
+  display:flex;
+  flex-direction:column;
+}
+.status{
+  padding:11px 24px 6px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12.5px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.status .pill{width:84px;height:21px;border-radius:999px;background:#18202b}
+.status .signals{display:flex;gap:5px;align-items:center}
+.content{
+  padding:16px 20px 22px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  flex:1;
+  animation:view-in 190ms var(--ease-out);
+}
+@keyframes view-in{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+
+/* Brand Header */
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:46px;height:46px;object-fit:contain;mix-blend-mode:multiply}
+.brand strong{font-size:24px;line-height:1.12;color:var(--brand);letter-spacing:.01em}
+.brand small{font-size:10.5px;letter-spacing:.15em;color:#52769a;font-weight:700;display:block;margin-top:2px}
+.icon-button{
+  display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+  background:#f2f5f9;border:1px solid rgba(32,56,84,.08);color:var(--brand);flex:none;
+}
+.icon-button:hover:not(:disabled){background:#e7eef7}
+.icon{width:24px;height:24px;display:inline-block;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.icon.sm{width:16px;height:16px}
+
+/* Greeting */
+.greeting{display:grid;gap:4px;padding:2px 2px 0}
+.greeting p:first-child{font-size:14.5px;font-weight:600;color:#52769a;letter-spacing:.02em}
+
+/* Bento Grid with Tactile Surfaces */
+.bento{display:grid;grid-template-columns:1.06fr 1fr;gap:12px;min-height:258px}
+.tile{
+  position:relative;text-align:left;border-radius:var(--r);padding:17px 16px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:100%;min-width:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 8px 22px -16px rgba(24,42,66,.22);
+}
+.tile:hover:not(:disabled){
+  transform:translateY(-1.5px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 14px 28px -16px rgba(24,42,66,.28);
+}
+.tile h2{font-size:22px;white-space:nowrap;letter-spacing:-.01em}
+.tile small{color:inherit;opacity:.86;font-weight:500}
+.tile-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tile .badge-icon{
+  background:rgba(255,255,255,.86);
+  width:42px;height:42px;border-radius:14px;
+  display:grid;place-items:center;
+  box-shadow:0 3px 10px -4px rgba(24,42,66,.16);
+}
+.mini-tiles{display:grid;gap:12px;grid-template-rows:1fr 1fr}
+.blue{background:linear-gradient(155deg,#e8effa 0%,#d9e4f5 100%);border:1px solid var(--blue-line);color:var(--brand)}
+.peach{background:linear-gradient(155deg,#f8e8dd 0%,#f1d9ca 100%);border:1px solid var(--peach-line);color:#6e432c}
+.sand{background:linear-gradient(155deg,#f7efda 0%,#f0e3c0 100%);border:1px solid var(--sand-line);color:#5e4b25}
+
+/* Layered Book Illustration */
+.tile .book-art{height:102px;position:relative;display:block}
+.book{
+  position:absolute;left:14%;top:8px;width:48%;height:86px;border-radius:7px;
+  background:linear-gradient(145deg,#7f9dc2,#6787af);
+  transform:rotate(-11deg);border-left:7px solid #4d6f96;padding:16px 8px;
+  box-shadow:0 8px 16px -8px rgba(32,56,84,.35);
+}
+.book:after,.book:before{content:"";display:block;height:5px;background:rgba(223,231,245,.88);margin:8px 0;border-radius:3px}
+.book.front{
+  left:46%;background:#fffefb;transform:rotate(7deg);border-color:#d4bfa8;padding-top:9px;
+  box-shadow:0 10px 20px -10px rgba(32,56,84,.28);
+}
+.book.front:before{height:30px;background:#ebd0be;margin:2px 0;border-radius:4px}
+.book.front:after{background:#8fa7c3;height:4px;box-shadow:0 10px #b4c4d8}
+
+.link{background:transparent;color:#3d638c;font-size:15.5px;padding:6px 10px;border-radius:999px;font-weight:650;min-height:38px}
+.link:hover:not(:disabled){background:#edf2f9}
+
+/* Recent Record Card */
+.record{
+  background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:12px;
+  text-align:left;width:100%;color:var(--ink);
+  box-shadow:0 2px 6px rgba(24,42,66,.03),0 12px 26px -18px rgba(24,42,66,.16);
+}
+.record:hover:not(:disabled){
+  border-color:rgba(32,56,84,.22);
+  transform:translateY(-1px);
+  box-shadow:0 14px 28px -16px rgba(24,42,66,.22);
+}
+.record .copy{flex:1;min-width:0;display:grid;gap:4px}
+.record .copy h3{overflow-wrap:anywhere;color:var(--brand)}
+.cover{
+  border-radius:14px;width:82px;height:82px;flex:none;overflow:hidden;position:relative;
+  display:grid;place-items:center;isolation:isolate;
+  box-shadow:inset 0 0 0 1px rgba(32,56,84,.06);
+}
+.cover.hero{width:100%;height:186px;border-radius:20px}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover.recipe{background:#e9d9c3}
+.plate{width:79%;height:55%;background:#fffaf0;border:3px solid #efe8dc;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:5px;transform:rotate(-8deg)}
+.cake{width:23%;height:45%;background:#fffef8;border:1px solid #e0d7c6;border-radius:5px;box-shadow:2px 3px #d1c5b13b}
+.cover.story{background:#e9c9b8}
+.house{width:58%;height:42%;background:#f9eee3;position:relative;border:2px solid #9f7862;border-radius:2px;margin-top:13%}
+.house:before{content:"";position:absolute;top:-33%;left:-10%;width:120%;height:40%;background:#89594e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.house:after{content:"";position:absolute;width:25%;height:74%;left:37%;bottom:0;background:#bc8067;border-radius:3px 3px 0 0}
+.cover.plant{background:#e8deca}
+.pot{position:absolute;width:29%;height:25%;bottom:12%;background:#b67b62;clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
+.stem{position:absolute;bottom:37%;height:43%;width:2px;background:#7e8173;transform:rotate(-10deg)}
+.flower{position:absolute;top:19%;left:30%;width:32%;height:27%;background:#fffaf0;border-radius:60% 50% 65% 45%;box-shadow:12px 5px #fdf6e9,-9px 7px #fdf6e9}
+
+/* Grounded Voice Hint Pill */
+.hint{
+  color:var(--sub);display:flex;align-items:center;gap:10px;
+  padding:11px 14px;font-size:15px;font-weight:500;
+  background:#f2f5fa;border:1px solid rgba(32,56,84,.08);border-radius:15px;
+}
+.hint .icon{color:#416891}
+.homebar{height:4.5px;width:118px;border-radius:999px;background:rgba(29,38,51,.22);margin:8px auto 12px}
+
+.back{display:flex;align-items:center;gap:10px;align-self:flex-start;color:var(--brand);background:none;padding:0;font-weight:650}
+.back .icon-button{width:44px;height:44px}
+.list-item{padding:12px;border:1px solid var(--border)}
+.list-item .cover{width:88px;height:88px}
+.list-item .small{color:inherit;opacity:.85}
+.stack{display:grid;gap:12px}
+.heading{display:grid;gap:6px}
+.fieldline{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.primary,.secondary{width:100%;border-radius:16px;min-height:54px;padding:13px 16px;font-weight:700;text-align:center}
+.primary{background:linear-gradient(180deg,#274467 0%,#1d3450 100%);color:#fff;box-shadow:0 8px 18px -10px rgba(29,52,80,.55)}
+.primary:hover:not(:disabled){background:linear-gradient(180deg,#2d4d73 0%,#203854 100%)}
+.secondary{background:#fff;border:1.5px solid rgba(32,56,84,.35);color:var(--brand)}
+.secondary:hover:not(:disabled){background:#f2f5fa;border-color:var(--brand)}
+.actions{display:grid;gap:10px}
+.card{padding:18px;border-radius:20px;background:var(--surface);border:1px solid var(--border);display:grid;gap:10px;box-shadow:0 6px 18px -14px rgba(24,42,66,.12)}
+.card.blue{background:linear-gradient(155deg,#e8effa 0%,#d9e4f5 100%);border-color:var(--blue-line)}
+.card.peach{background:linear-gradient(155deg,#f8e8dd 0%,#f1d9ca 100%);border-color:var(--peach-line)}
+.card.sand{background:linear-gradient(155deg,#f7efda 0%,#f0e3c0 100%);border-color:var(--sand-line)}
+.review-card{display:grid;gap:6px;border-radius:18px;padding:18px;background:#f2f4f7;border:1px solid var(--border)}
+.review-card.blue{background:var(--blue);border-color:var(--blue-line)}
+.field-label{font-weight:700;display:block;color:var(--brand)}
+input,textarea,select{width:100%;border:1px solid #bec8d4;border-radius:13px;padding:13px 14px;background:#fff;color:var(--ink);min-height:52px;font-size:17px}
+textarea{min-height:112px;resize:vertical}
+.face{height:80px;width:80px;border-radius:50%;background:#fffdf6;display:grid;place-items:center;color:#66532d;font-size:28px;font-weight:700;box-shadow:0 4px 12px -4px rgba(102,83,45,.2)}
+.center{text-align:center;justify-items:center;justify-content:center}
+.message{padding:15px;background:#f2f5f9;border-radius:15px;color:var(--sub)}
+.toast{padding:12px 14px;background:var(--blue);color:var(--brand);border:1px solid var(--blue-line);border-radius:14px;font-size:15.5px;font-weight:600}
+.preview-note{text-align:center;color:#555c64;font-size:13px;max-width:410px;margin:10px auto 24px;padding:0 18px}
+.mic{width:104px;height:104px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;margin:18px auto;box-shadow:0 14px 30px -10px rgba(32,56,84,.45)}
+.mic .icon{width:42px;height:42px}
+.space{height:24px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:460px){body{background:var(--canvas)}.screen{border:0;border-radius:0;margin:0;min-height:100dvh;max-width:none;box-shadow:none}.status,.homebar{display:none}.content{padding:20px 18px;gap:18px}.preview-note{margin:8px auto 18px}.tile h2{font-size:21px}}
+@media(max-width:345px){.content{padding:16px 14px}.tile{padding:13px}.tile h2{font-size:19px}.bento,.mini-tiles{gap:9px}.list-item .cover{width:70px;height:70px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="screen" aria-label="小咪老人端">
+<div class="status" aria-hidden="true"><span>9:41</span><span class="pill"></span><span class="signals" id="signals"></span></div>
+<div class="content" id="app"></div>
+<div class="homebar" aria-hidden="true"></div>
+</main>
+<p class="preview-note">交互原型 · 示例数据仅保存在当前浏览器，未接入真实设备或家庭账号。</p>
+<script>
+/* Icons only. Content images can be supplied in works[].image as local or data URLs. */
+const paths={settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="8"/>',book:'<path d="M12 6C8 3 4 4 2 5v14c4-2 7-1 10 1 3-2 6-3 10-1V5c-2-1-6-2-10 1v14"/>',pencil:'<path d="m15 4 5 5M4 20l1-5L16 4a3 3 0 0 1 4 4L9 19l-5 1Z"/>',heart:'<path d="M20 5c-3-3-7-1-8 2-1-3-5-5-8-2-5 5 3 11 8 14 5-3 13-9 8-14Z"/>',up:'<path d="M7 17 17 7M7 7h10v10"/>',right:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m12 5-7 7 7 7M5 12h14"/>',audio:'<path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/>',volume:'<path d="M3 9v6h4l5 4V5L7 9H3m13-1c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/>',wifi:'<path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/>',signal:'<path d="M4 20v-4m5 4v-8m5 8V8m5 12V4"/>',battery:'<rect x="2" y="6" width="18" height="12" rx="2"/><path d="M22 10v4"/><rect x="5" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/>',check:'<path d="m5 12 4 4L19 6"/>'};
+const icon=(name,cls='')=>'<svg class="icon '+cls+'" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>';
+const LOGO='data:image/webp;base64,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';
+const demo=[{id:'recipe',title:'家乡米糕',type:'我的食谱',date:'今天',color:'blue',amount:'三勺',ingredient:'糯米粉、清水',method:'将糯米粉与水混合，水不要一次加太多。',draft:true,image:''},{id:'story',title:'小时候的春节',type:'我的故事',date:'12月20日',color:'peach',body:'小时候，每到春节，家里就会热闹起来。',draft:false,image:''},{id:'plant',title:'养兰花的诀窍',type:'我的经验',date:'12月18日',color:'sand',body:'养兰花要注意通风，不要频繁浇水。',draft:false,image:''}];
+const KEY='xiaomi-elder-demo-v4';let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){};if(!data||!Array.isArray(data.works))data={works:JSON.parse(JSON.stringify(demo)),shares:[],font:'normal',speed:'normal'};
+let screen='home',id='recipe',from='home',pending=null,toast='',backTo='home';
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const w=()=>data.works.find(x=>x.id===id)||data.works[0];
+function cover(x,hero=false){let art=x.id==='recipe'?'<div class="plate"><i class="cake"></i><i class="cake"></i><i class="cake"></i></div>':x.id==='story'?'<div class="house"></div>':'<i class="pot"></i><i class="stem"></i><i class="flower"></i>';return '<div class="cover '+e(x.id)+(hero?' hero':'')+'" aria-hidden="true">'+(x.image?'<img src="'+e(x.image)+'" alt="">':art)+'</div>'}
+const button=(label,action,kind='primary')=>'<button class="'+kind+'" data-action="'+action+'">'+label+'</button>';
+const back=(label='返回首页')=>'<button class="back" data-action="back"><span class="icon-button">'+icon('back')+'</span>'+label+'</button>';
+const heading=(a,b='')=>'<div class="heading"><h1>'+e(a)+'</h1>'+(b?'<p class="small">'+e(b)+'</p>':'')+'</div>';
+const card=(x,list=false)=>'<button class="record '+(list?'list-item '+x.color:'')+'" data-action="open" data-id="'+e(x.id)+'"><span class="row">'+cover(x)+'<span class="copy">'+(list?'<span class="small">'+e(x.type)+'</span>':'')+'<h3>'+e(x.title)+'</h3><span class="small">'+(list?e(x.date):e(x.type)+' · '+e(x.date))+'</span></span>'+icon('right')+'</span></button>';
+function home(){const drafts=data.works.filter(x=>x.draft);return '<div class="row between"><div class="brand"><img src="'+LOGO+'" alt="小咪品牌图标"><div><strong>小咪</strong><small>XIAOMI</small></div></div><button class="icon-button" aria-label="设置" data-action="settings">'+icon('settings')+'</button></div><div class="greeting"><p class="small">12月25日 · 星期五</p><h1>您好，今天好！</h1><p class="small">把生活中的美好慢慢留下。</p></div><div class="bento"><button class="tile blue" data-action="works"><span class="tile-top"><span class="badge-icon">'+icon('book')+'</span></span><span class="book-art" aria-hidden="true"><i class="book"></i><i class="book front"></i></span><span><h2>我的作品</h2><span class="row between"><small>'+data.works.length+'份记录</small>'+icon('up')+'</span></span></button><div class="mini-tiles"><button class="tile peach" data-action="draft"><span class="tile-top"><span class="badge-icon">'+icon('pencil')+'</span>'+icon('up')+'</span><span><h2>继续创作</h2><small>'+drafts.length+'份待完成</small></span></button><button class="tile sand" data-action="family"><span class="tile-top"><span class="badge-icon">'+icon('heart')+'</span>'+icon('up')+'</span><span><h2>我的家人</h2><small>1条新留言</small></span></button></div></div><div class="row between"><h2>最近记录</h2><button class="link" data-action="works">查看全部</button></div>'+card(data.works[0])+'<div class="hint">'+icon('audio')+'<span>想记录新内容？直接对小咪音响说。</span></div>'}
+function render(){let out='',x=w();document.documentElement.style.fontSize=data.font==='large'?'19px':'16px';document.body.style.fontSize=data.font==='large'?'20px':'18px';
+switch(screen){
+case 'home':out=home();break;
+case 'works':out=back()+heading('我的作品','属于您的'+data.works.length+'份生活记录')+'<div class="stack">'+data.works.map(y=>card(y,true)).join('')+'</div>';break;
+case 'detail':case 'draft':out=back(from==='works'?'返回作品':'返回首页')+heading(x.title,(screen==='draft'?'继续创作 · ':'')+'由我口述 · 小咪协助整理')+cover(x,true)+(x.id==='recipe'?'<h2>食材</h2><div><div class="fieldline"><span>糯米粉</span><span class="small">待补充</span></div><div class="fieldline"><span>白糖</span><strong>'+e(x.amount)+'</strong></div></div><h2>制作方法</h2><p>'+e(x.method)+'</p><p class="small">其余步骤待补充</p>':'<p>'+e(x.body)+'</p>')+'<div class="actions">'+button('修改内容','edit','secondary')+(x.draft?button('确认保存','finish'):button('分享作品','share'))+'</div>';break;
+case 'edit':out=back('返回作品')+heading('修改内容','只修改您想改的内容。')+'<div class="stack"><label class="field-label" for="title">作品名称</label><input id="title" value="'+e(x.title)+'">'+(x.id==='recipe'?'<label class="field-label" for="amount">白糖用量</label><input id="amount" value="'+e(x.amount)+'"><label class="field-label" for="body">制作方法</label><textarea id="body">'+e(x.method)+'</textarea>':'<label class="field-label" for="body">正文</label><textarea id="body">'+e(x.body)+'</textarea>')+'</div>'+button('核对修改','review')+button('取消修改','back','secondary');break;
+case 'review':out=back('返回修改')+heading('这样修改对吗？')+'<div class="review-card"><small>原来的内容</small><p>'+e(x.id==='recipe'?x.amount:x.body)+'</p></div><div class="review-card blue"><small>修改后的内容</small><h2>'+e(x.id==='recipe'?pending.amount:pending.body)+'</h2></div>'+(pending.title!==x.title?'<p>标题：'+e(pending.title)+'</p>':'')+(x.id==='recipe'&&pending.method!==x.method?'<p>做法：'+e(pending.method)+'</p>':'')+button('正确，保存修改','apply')+button('还需要修改','back','secondary');break;
+case 'share':out=back('返回作品')+heading('分享给孙女？')+'<div class="card sand center"><div class="face">孙</div><h2>孙女</h2></div><div class="card blue"><small>分享的作品</small><h2>'+e(x.title)+'</h2></div><p>她只能查看这份作品，不能看到您的私人对话或其他作品。</p>'+button('确认分享','confirmShare')+button('暂不分享','back','secondary');break;
+case 'shared':out=back('返回作品')+'<div class="card blue center"><span class="icon-button">'+icon('check')+'</span><h1>已确认分享</h1><p>演示中，孙女可以查看《'+e(x.title)+'》。</p></div>'+button('返回首页','home');break;
+case 'family':out=back()+heading('我的家人')+'<div class="card sand"><div class="row"><div class="face" style="width:52px;height:52px;font-size:20px">孙</div><div><h3>孙女</h3><small>今天的留言 · 示例</small></div></div><h2>下次我也试试做米糕，做好了拍照片给您看！</h2></div><h2>我分享的作品</h2>'+(data.shares.length?data.shares.map(s=>{let y=data.works.find(a=>a.id===s);return y?'<div class="card blue"><div class="row">'+icon('book')+'<div><h3>'+e(y.title)+'</h3><small>孙女可以查看</small></div></div>'+button('撤回分享','revoke:'+e(s),'secondary')+'</div>':''}).join(''):'<p class="message">暂无已分享作品。</p>')+'<div class="hint">'+icon('lock')+'家人只能看到您授权分享的内容。</div>';break;
+case 'revoke':out=back('返回家人')+heading('撤回分享？')+'<p>撤回后，孙女将不能在这里继续查看《'+e(x.title)+'》。已经保存的副本无法收回。</p>'+button('确认撤回','confirmRevoke')+button('不撤回','back','secondary');break;
+case 'settings':out=back()+heading('设置')+'<label class="field-label" for="size">文字大小</label><select id="size" data-setting="font"><option value="normal" '+(data.font==='normal'?'selected':'')+'>标准</option><option value="large" '+(data.font==='large'?'selected':'')+'>更大</option></select><label class="field-label" for="speed">朗读速度（接入后生效）</label><select id="speed" data-setting="speed"><option value="normal" '+(data.speed==='normal'?'selected':'')+'>标准</option><option value="slow" '+(data.speed==='slow'?'selected':'')+'>慢速</option></select><div class="card"><h2>使用帮助</h2><p>直接对音响说“小咪小咪”，就可以开始交流。手机用来查看、修改和分享作品。</p></div>'+button('恢复演示数据','reset','secondary');break;
+}
+document.getElementById('app').innerHTML=out+(toast?'<div role="status" class="toast">'+e(toast)+'</div>':'');toast='';}
+function go(s){screen=s;render();window.scrollTo(0,0)}
+document.getElementById('app').addEventListener('click',ev=>{let b=ev.target.closest('[data-action]');if(!b)return;let a=b.dataset.action,x=w();if(a==='open'){id=b.dataset.id;from=screen;go('detail')}else if(a==='draft'){const d=data.works.find(y=>y.draft);if(d){id=d.id;from='home';go('draft')}else go('works')}else if(a==='back'){if(screen==='review')go('edit');else if(screen==='edit')go(backTo);else if(screen==='share'||screen==='shared')go('detail');else if(screen==='revoke')go('family');else if(screen==='detail'||screen==='draft')go(from);else go('home')}else if(a==='edit'){backTo=screen;go('edit')}else if(a==='review'){pending={title:document.getElementById('title').value.trim()||x.title};if(x.id==='recipe'){pending.amount=document.getElementById('amount').value.trim()||'待补充';pending.method=document.getElementById('body').value.trim()}else pending.body=document.getElementById('body').value.trim();go('review')}else if(a==='apply'){Object.assign(x,pending);pending=null;save();toast='修改已保存（演示）';go(backTo)}else if(a==='finish'){x.draft=false;save();toast='作品已保存（演示）';go('detail')}else if(a==='share')go('share');else if(a==='confirmShare'){if(!data.shares.includes(id))data.shares.push(id);save();go('shared')}else if(a.startsWith('revoke:')){id=a.slice(7);go('revoke')}else if(a==='confirmRevoke'){data.shares=data.shares.filter(s=>s!==id);save();toast='分享已撤回（演示）';go('family')}else if(a==='reset'){if(confirm('恢复初始演示数据？这会清除本机演示修改。')){data={works:JSON.parse(JSON.stringify(demo)),shares:[],font:'normal',speed:'normal'};save();go('home')}}else go(a)});
+document.getElementById('app').addEventListener('change',ev=>{if(ev.target.dataset.setting){data[ev.target.dataset.setting]=ev.target.value;save();render()}});
+document.getElementById('signals').innerHTML=icon('signal','sm')+icon('wifi','sm')+icon('battery','sm');render();
+</script>
+</body>
+</html>

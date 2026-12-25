@@ -4,6 +4,7 @@ import '@fontsource/bodoni-moda/latin-600.css'
 import ASCIIText from './ASCIIText'
 import PortfolioCursor, { cursorMedia } from './PortfolioCursor'
 import { assetPath } from '../lib/assetPath'
+import { getLenis } from '../lib/smoothScroll'
 import './Hero.css'
 
 const CHANNELS = [
@@ -87,9 +88,50 @@ export default function Hero() {
     const mouse = window.matchMedia(cursorMedia)
     let raf = 0
     let channelTimer = 0
+    let snapTimer = 0
+    let snapLockUntil = 0
+    let lastScrollY = window.scrollY
+    let scrollDir = 1
     let cursorVisible = false
     // 指针视差：目标值和当前值分开，每帧向目标逼近，避免画面"粘"在鼠标上
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 }
+
+    const snapOutOfBlankZone = () => {
+      if (motion.matches || Date.now() < snapLockUntil) return
+      const profile = document.getElementById('profile')
+      if (!profile) return
+      const vh = window.innerHeight
+      const profileTop = profile.getBoundingClientRect().top
+      const range = section.offsetHeight - vh
+      const p = range > 0 ? clamp01(-section.getBoundingClientRect().top / range) : 0
+
+      // 进入“白屏过渡 / 半截 CH 02”尴尬区（0 < profileTop < vh * 0.96 或 Hero 已全白 p >= 0.86）
+      const inHalfway = profileTop > 2 && profileTop < vh * 0.96
+      const inWhiteout = p >= 0.86 && profileTop > 2
+      if (!inHalfway && !inWhiteout) return
+
+      snapLockUntil = Date.now() + 950
+      const lenis = getLenis()
+      if (scrollDir >= 0 || profileTop < vh * 0.55) {
+        if (lenis) lenis.scrollTo(profile, { offset: 0, duration: 0.58 })
+        else profile.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else {
+        const backY = Math.max(0, section.offsetTop)
+        if (lenis) lenis.scrollTo(backY, { duration: 0.65 })
+        else window.scrollTo({ top: backY, behavior: 'smooth' })
+      }
+    }
+
+    const onScrollSnap = () => {
+      const y = window.scrollY
+      if (Math.abs(y - lastScrollY) > 1) {
+        scrollDir = y > lastScrollY ? 1 : -1
+        lastScrollY = y
+      }
+      window.clearTimeout(snapTimer)
+      // 滚轮刚进入半截白屏区时稍作停顿（110ms）即丝滑磁吸到 CH 02 顶格
+      snapTimer = window.setTimeout(snapOutOfBlankZone, 110)
+    }
 
     const syncPlayback = () => {
       const bounds = section.getBoundingClientRect()
@@ -175,6 +217,7 @@ export default function Hero() {
 
     frame()
     window.addEventListener('scroll', request, { passive: true })
+    window.addEventListener('scroll', onScrollSnap, { passive: true })
     window.addEventListener('resize', request)
     window.addEventListener('pointermove', onPointer, { passive: true })
     document.addEventListener('visibilitychange', syncPlayback)
@@ -183,7 +226,9 @@ export default function Hero() {
     return () => {
       cancelAnimationFrame(raf)
       window.clearTimeout(channelTimer)
+      window.clearTimeout(snapTimer)
       window.removeEventListener('scroll', request)
+      window.removeEventListener('scroll', onScrollSnap)
       window.removeEventListener('resize', request)
       window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', syncPlayback)

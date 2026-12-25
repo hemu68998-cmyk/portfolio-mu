@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小咪 · 家属端 V4.1</title>
+<!--
+CODEX 接手说明
+本文件为已确认的家属端视觉与交互基准。采用正常成人移动端信息密度，而非老人端大字号布局。
+保留：海军蓝品牌、浅蓝/陶土/暖黄、家庭主页、四项底部导航、授权作品、互动记录。
+品牌图标见 #brandLogoSVG，按指定猫咪形象矢量近似重绘，勿重新设计。
+MockAdapter 仅为离线交互演示。真实 API 以木木的契约为准；不得重复实现后端。
+P0：授权作品只读、发送留言、邀请活动、查看本人确认结果。
+P1：作品独立留言（不得修改原作品）。没有真实接口时隐藏或明确标注功能尚未接入。
+照片：ASSETS 中填本地摄影素材路径；缺省是离线构图占位，勿把占位视作最终摄影。
+后端必须校验家庭身份、授权、撤回、版本及幂等；不读取老人草稿、对话及未授权信息。
+不得以本地演示状态宣称真实发送、收听或确认。勿增加监控后台。
+-->
+<style>
+:root{
+  --canvas:#fbfbfc;
+  --surface:#ffffff;
+  --ink:#1e2630;
+  --navy:#203854;
+  --navy-deep:#172a42;
+  --sub:#525d69;
+  --blue:#e2eaf7;
+  --blue-line:rgba(32,56,84,.11);
+  --peach:#f6e2d5;
+  --peach-line:rgba(116,75,53,.13);
+  --sand:#f5ebd0;
+  --sand-line:rgba(102,83,45,.14);
+  --line:rgba(30,38,48,.085);
+  --blue2:#446b94;
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+  --ease-press:cubic-bezier(0.23,1,0.32,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 18% 12%,#f4f6fa 0%,transparent 52%),
+    radial-gradient(circle at 84% 88%,#dfe6ef 0%,transparent 55%),
+    #e7ecf2;
+  color:var(--ink);
+  font:15px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{
+  border:0;cursor:pointer;color:inherit;
+  touch-action:manipulation;
+  transition:transform 120ms var(--ease-press),box-shadow 160ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),color 150ms var(--ease-out);
+}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid #c98a1c;outline-offset:2px;
+}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+h1,h2,h3,p{margin:0}
+h1{font:700 28px/1.25 "Songti SC","Noto Serif CJK SC","PingFang SC",serif;letter-spacing:-.02em;color:var(--navy)}
+h2{font-size:19px;line-height:1.32;font-weight:700;color:var(--ink)}
+h3{font-size:16.5px;line-height:1.35;font-weight:700}
+small,.small{font-size:12.5px;color:var(--sub);line-height:1.5;font-variant-numeric:tabular-nums}
+.muted{color:var(--sub);font-size:13.5px}
+
+/* Refined Device Shell matching Elder End */
+.screen{
+  max-width:402px;
+  min-height:826px;
+  margin:24px auto;
+  background:var(--canvas);
+  border:6px solid #1d2633;
+  border-radius:42px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.7),
+    0 28px 72px -18px rgba(24,42,66,.26),
+    0 8px 20px -10px rgba(24,42,66,.12);
+}
+.status{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 24px 6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.pill{width:82px;height:21px;background:#18202b;border-radius:999px}
+.signals{display:flex;gap:4px}
+.icon{width:21px;height:21px;display:inline-block;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.icon.sm{width:15px;height:15px}
+.icon.lg{width:24px;height:24px}
+.content{
+  padding:14px 18px 18px;
+  display:flex;flex:1;flex-direction:column;gap:15px;
+  animation:view-in 190ms var(--ease-out);
+}
+@keyframes view-in{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.brand{display:flex;align-items:center;gap:9px}
+.brand strong{font-size:21px;line-height:1.1;color:var(--navy);display:block}
+.brand small{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--blue2);font-weight:700;margin-top:2px}
+.brand-logo{width:42px;height:37px;flex:none}
+.icon-button{
+  display:grid;place-items:center;width:40px;height:40px;color:var(--navy);
+  background:transparent;border-radius:50%;flex:none;
+}
+.icon-button:hover:not(:disabled){background:#eff3f8}
+.header{min-height:42px}
+.back{display:flex;gap:10px;align-items:center;background:transparent;color:var(--navy);font-weight:650;padding:0}
+.back .icon-button{background:#f0f3f8}
+.avatar{
+  display:grid;place-items:center;flex:none;border-radius:50%;
+  width:48px;height:48px;overflow:hidden;
+  background:#f0d9c8;color:#744b35;font-weight:700;font-size:20px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.22);
+}
+.avatar.mini{width:34px;height:34px;font-size:14px;background:var(--blue);color:var(--navy);box-shadow:0 0 0 1px rgba(32,56,84,.1)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.heading{display:grid;gap:2px}
+.heading small{color:var(--blue2);font-weight:600;letter-spacing:.02em}
+
+/* Elevated Editorial Member Card */
+.member-card{
+  background:
+    radial-gradient(circle at 92% 16%,rgba(244,223,209,.18) 0%,transparent 48%),
+    linear-gradient(148deg,#284569 0%,#1a2f4a 100%);
+  color:#fff;
+  padding:17px 18px 16px;
+  border-radius:22px;
+  display:grid;
+  gap:13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 16px 32px -16px rgba(23,42,66,.46);
+}
+.member-card small{color:rgba(223,231,245,.86)}
+.member-card .name{font-size:19px;font-weight:700;letter-spacing:.01em}
+.member-card .card-divider{height:1px;background:rgba(255,255,255,.14)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats button{color:#fff;background:none;text-align:left;display:grid;gap:1px;padding:3px 6px;border-radius:10px}
+.stats button:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.stats button+button{border-left:1px solid rgba(255,255,255,.14);padding-left:20px;border-radius:0 10px 10px 0}
+.stats strong{font-size:27px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* Tactile 3-Tile Quick Strip */
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick button{
+  display:grid;justify-items:start;gap:10px;text-align:left;
+  border-radius:18px;padding:13px 11px;font-size:14px;font-weight:700;min-height:80px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 8px 18px -14px rgba(24,42,66,.22);
+}
+.quick button:hover:not(:disabled){
+  transform:translateY(-1.5px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 22px -14px rgba(24,42,66,.28);
+}
+.blue{background:linear-gradient(155deg,#e8effa 0%,#d9e4f5 100%);border:1px solid var(--blue-line);color:var(--navy)}
+.peach{background:linear-gradient(155deg,#f8e8dd 0%,#f1d9ca 100%);border:1px solid var(--peach-line);color:#6e432c}
+.sand{background:linear-gradient(155deg,#f7efda 0%,#f0e3c0 100%);border:1px solid var(--sand-line);color:#5e4b25}
+
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.link{background:transparent;color:var(--blue2);font-size:12.5px;font-weight:650;padding:5px 10px;border-radius:999px;min-height:32px}
+.link:hover:not(:disabled){background:#edf2f9}
+
+/* Cards & Work Card */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;
+  display:grid;gap:10px;
+  box-shadow:0 2px 6px rgba(24,42,66,.03),0 10px 24px -18px rgba(24,42,66,.14);
+}
+.work-card{
+  display:block;padding:0;overflow:hidden;text-align:left;width:100%;
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 2px 6px rgba(24,42,66,.03),0 14px 28px -18px rgba(24,42,66,.18);
+}
+.work-card:hover:not(:disabled){
+  transform:translateY(-1.5px);
+  border-color:rgba(32,56,84,.2);
+  box-shadow:0 18px 34px -18px rgba(24,42,66,.24);
+}
+.work-card .work-info{padding:13px 15px 12px;display:grid;gap:4px}
+.work-card h2{color:var(--navy);font-size:19px}
+.work-cover{height:138px;position:relative;isolation:isolate;overflow:hidden;background:#e6d6bf;display:grid;place-items:center}
+.work-cover.detail{height:186px;border-radius:20px}
+.work-cover img{width:100%;height:100%;object-fit:cover;transition:transform 280ms var(--ease-out)}
+.work-card:hover .work-cover img{transform:scale(1.025)}
+.cover-tag{
+  position:absolute;z-index:2;top:11px;left:11px;
+  background:rgba(255,253,251,.9);backdrop-filter:blur(8px);
+  color:var(--navy);border:1px solid rgba(32,56,84,.08);
+  border-radius:999px;padding:4px 10px;font:650 11px/1.3 system-ui;
+}
+.plate{width:70%;height:76%;border-radius:50%;border:6px solid #efe7d9;background:#fffcf4;display:flex;align-items:center;justify-content:center;gap:7px;transform:rotate(-9deg);box-shadow:2px 4px #aa98741a}
+.cake{width:22%;height:47%;background:#fffef9;border:1px solid #e2d8c5;border-radius:6px;box-shadow:3px 4px #d1c5b14d}
+.work-foot{
+  border-top:1px solid var(--line);padding:10px 15px;color:var(--blue2);
+  font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;background:#fafbfd;
+}
+.spacer{flex:1}
+
+/* Interaction Records */
+.record{display:flex;gap:10px;align-items:center}
+.record .record-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none}
+.record .record-icon .icon{width:18px;height:18px}
+.record-title{font-weight:650;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.divider{height:1px;background:var(--line)}
+.status-tag{background:#f0f3f7;color:#4f5a66;white-space:nowrap;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:650}
+.status-tag.waiting{background:var(--sand);color:#66532d}
+
+/* Frosted Bottom TabBar with Active Pill */
+.nav{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--line);
+  padding:8px 8px 4px;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(14px);
+}
+.nav button{
+  display:grid;justify-items:center;gap:3px;color:#737d89;
+  background:none;padding:5px 4px;font-size:11px;font-weight:600;
+  border-radius:14px;min-height:46px;
+}
+.nav button.active{color:var(--navy);font-weight:700;background:#edf2f9}
+.nav button.active .icon{stroke-width:2.3}
+.homebar{width:116px;height:4.5px;border-radius:999px;background:rgba(29,38,51,.22);margin:6px auto 10px}
+.preview-note{font-size:12px;color:#555c64;margin:8px auto 24px;padding:0 16px;text-align:center;max-width:402px}
+
+.filters{display:grid;grid-template-columns:repeat(4,1fr);background:#eef2f7;border-radius:13px;padding:3px;gap:2px}
+.filters button{background:transparent;border-radius:10px;padding:8px 5px;font-size:13px;color:var(--sub);font-weight:600}
+.filters button.active{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 2px 6px rgba(32,56,84,.10)}
+.empty{padding:22px;border-radius:18px;background:#f2f5f9;color:var(--sub);font-size:14px;text-align:center}
+.primary,.secondary{width:100%;min-height:46px;border-radius:13px;padding:10px 14px;text-align:center;font-weight:700}
+.primary{background:linear-gradient(180deg,#274467 0%,#1d3450 100%);color:#fff;box-shadow:0 8px 18px -10px rgba(29,52,80,.55)}
+.secondary{background:#fff;border:1.5px solid rgba(32,56,84,.35);color:var(--navy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:650;color:var(--sub)}
+input,textarea,select{width:100%;background:#fff;border:1px solid #c6cfd9;color:var(--ink);padding:11px 12px;border-radius:12px;min-height:44px;font-size:16px}
+textarea{min-height:124px;resize:vertical}
+.input-card{padding:14px;border-radius:16px;display:flex;align-items:center;gap:10px}
+.fieldline{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.notice{background:var(--blue);color:var(--navy);border:1px solid var(--blue-line);padding:12px 14px;border-radius:14px;font-size:13px;font-weight:600}
+.label-group{display:grid;gap:7px}
+.switch{appearance:none;width:44px;height:25px;min-height:25px;padding:0;border:none;border-radius:20px;background:#c8d0da;position:relative;cursor:pointer;flex:none;transition:background-color 180ms var(--ease-out)}
+.switch:checked{background:var(--navy)}
+.switch:after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform 180ms var(--ease-out)}
+.switch:checked:after{transform:translateX(19px)}
+.detail-note{background:var(--sand);border:1px solid var(--sand-line);color:#5e4b25;padding:12px 14px;border-radius:14px;display:grid;gap:5px}
+.detail-note small{color:#5e4b25}
+.full-card{padding:16px;border-radius:18px}
+@media(max-width:440px){body{background:var(--canvas)}.screen{margin:0;border:0;border-radius:0;max-width:none;min-height:100dvh;box-shadow:none}.status,.homebar{display:none}.content{padding:16px 16px 20px}.nav{position:sticky;bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom))}.preview-note{margin:7px auto 16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="screen" aria-label="小咪家属端">
+<div class="status" aria-hidden="true"><span>9:41</span><span class="pill"></span><span id="signals" class="signals"></span></div>
+<div id="app" class="content"></div>
+<nav id="nav" class="nav" aria-label="主要导航"></nav><div class="homebar" aria-hidden="true"></div>
+</main>
+<p class="preview-note">家属端 V4.1 · 离线交互演示 · 示例数据、非真实家庭消息</p>
+<script>
+const paths={bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>',home:'<path d="m3 10 9-7 9 7v10H3V10m6 10v-7h6v7"/>',book:'<path d="M12 6C8 3 4 4 2 5v14c4-2 7-1 10 1 3-2 6-3 10-1V5c-2-1-6-2-10 1v14"/>',message:'<path d="M21 11a9 9 0 1 1-16 6l-2 3v-6a9 9 0 0 1 18-3Z"/>',messages:'<path d="M3 3h15v12H7l-4 4V3m17 5h1v12H9"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m9 3v5m-2.5-2.5h5"/>',inbox:'<path d="M4 5h16l2 11v4H2v-4L4 5Zm-2 11h6l2 2h4l2-2h6"/>',person:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2m1-15a3 3 0 0 1 0 6m2 3a6 6 0 0 1 3 5"/>',right:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m12 5-7 7 7 7M5 12h14"/>',up:'<path d="M7 17 17 7M7 7h10v10"/>',lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',shield:'<path d="M12 2 3 6v5c0 6 4 9 9 11 5-2 9-5 9-11V6l-9-4Z"/><path d="m8 12 3 3 5-6"/>',wifi:'<path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/>',signal:'<path d="M4 20v-4m5 4v-8m5 8V8m5 12V4"/>',battery:'<rect x="2" y="6" width="18" height="12" rx="2"/><path d="M22 10v4"/><rect x="5" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/>'};
+const icon=(name,cls='')=>'<svg class="icon '+cls+'" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>';
+const brandLogoSVG='<svg class="brand-logo" viewBox="0 0 545 475" role="img" aria-label="小咪猫咪图标"><path d="M77 198 C89 157 96 100 119 88 C142 75 183 107 214 133 Q241 129 267 130 C294 94 332 58 347 61 C371 58 380 124 391 176 C415 218 427 263 405 303 C373 364 292 391 199 378 L147 409 Q125 421 131 398 L142 363 C69 334 40 278 77 198 Z" fill="#233B59"/><path d="M170 265 C183 229 215 208 247 247 Q266 269 280 244 C309 201 344 207 367 241" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M420 166 L438 135 M441 198 L476 185 M446 238 L474 246" stroke="#E5B9A0" stroke-width="23" stroke-linecap="round" fill="none"/></svg>';
+// Replace with approved local photography, e.g. assets/recipe.webp. Offline placeholders intentionally have no external dependency.
+const ASSETS={grandmother:'',granddaughter:'',recipe:'',activity:''};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initial={works:[{id:'recipe-01',title:'家乡米糕',type:'食谱',owner:'奶奶',date:'今天 09:20',source:'由奶奶口述，小咪协助整理',ingredients:[{name:'糯米粉',amount:'用量待补充'},{name:'白糖',amount:'两勺'}],method:'将糯米粉与水混合，水不要一次加太多。',incomplete:'后续步骤待补充',notes:[]}],records:[{id:'evt-01',type:'活动邀请',title:'周日一起视频',status:'已接受',date:'昨天'},{id:'msg-01',type:'家庭留言',title:'奶奶，最近天气凉了，记得添衣。',status:'已收听',date:'12月23日'}],notify:true};
+const KEY='xiaomi-family-preview-v41';let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch{}if(!state||!Array.isArray(state.works)||!Array.isArray(state.records))state=JSON.parse(JSON.stringify(initial));
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2);
+// Adapter boundary: replace these calls with confirmed project APIs. Demo only.
+const MockAdapter={
+ listAuthorizedWorks:()=>state.works,
+ listInteractions:()=>state.records,
+ sendMessage:text=>{state.records.unshift({id:uid(),type:'家庭留言',title:text,status:'等待收听',date:'刚刚'});persist()},
+ sendInvite:(title,date)=>{state.records.unshift({id:uid(),type:'活动邀请',title:title+' · '+date,status:'等待确认',date:'刚刚'});persist()},
+ addComment:(id,text)=>{const w=state.works.find(x=>x.id===id);if(!w)return false;w.notes.push({id:uid(),author:'孙女',text,date:'刚刚'});persist();return true},
+ setNotification:value=>{state.notify=value;persist()},
+};
+let tab='home',view='main',filter='全部',selected='recipe-01',toast='';
+const active=()=>MockAdapter.listAuthorizedWorks().find(x=>x.id===selected);
+const avatar=(name)=>'<span class="avatar '+(name==='granddaughter'?'mini':'')+'">'+(ASSETS[name]?'<img src="'+esc(ASSETS[name])+'" alt="">':(name==='grandmother'?'奶':'孙'))+'</span>';
+const button=(label,action,kind='primary')=>'<button type="button" class="'+kind+'" data-action="'+action+'">'+label+'</button>';
+const header=()=>'<header class="header row">'+(view==='main'?'<div class="brand">'+brandLogoSVG+'<div><strong>小咪</strong><small>XIAOMI FAMILY</small></div></div><span class="spacer"></span><button class="icon-button" data-tab="messages" aria-label="家庭互动">'+icon('bell')+'</button><button class="icon-button" data-tab="profile" aria-label="我的">'+avatar('granddaughter')+'</button>':'<button type="button" class="back" data-action="back"><span class="icon-button">'+icon('back')+'</span>返回</button>')+'</header>';
+const cover=(detail=false)=>'<div class="work-cover '+(detail?'detail':'')+'">'+(ASSETS.recipe?'<img src="'+esc(ASSETS.recipe)+'" alt="米糕封面">':'<div class="plate" aria-hidden="true"><i class="cake"></i><i class="cake"></i><i class="cake"></i></div>')+(detail?'':'<span class="cover-tag">食谱</span>')+'</div>';
+const titleRow=(title,action,label)=>'<div class="section-title"><h2>'+title+'</h2>'+(action?'<button class="link" data-tab="'+action+'">'+label+'</button>':'')+'</div>';
+const workCard=w=>'<button class="work-card" data-action="open" data-id="'+esc(w.id)+'">'+cover()+'<div class="work-info"><div class="row between"><h2>'+esc(w.title)+'</h2>'+icon('up')+'</div><small>'+esc(w.owner)+'分享 · '+esc(w.date)+'</small><p class="muted">'+esc(w.source)+'</p></div><div class="work-foot">'+icon('message','sm')+' '+w.notes.length+'条留言<span class="spacer"></span>'+icon('lock','sm')+' 家人授权分享</div></button>';
+const record=(r,full=false)=>full?'<div class="card"><div class="row between"><small>'+esc(r.type)+' · '+esc(r.date)+'</small><span class="status-tag '+(r.status.startsWith('等待')?'waiting':'')+'">'+esc(r.status)+'</span></div><h3>'+esc(r.title)+'</h3><small>发送给奶奶</small></div>':'<div class="record"><span class="record-icon '+(r.type==='活动邀请'?'peach':'blue')+'">'+icon(r.type==='活动邀请'?'calendar':'message')+'</span><div class="grow"><div class="record-title">'+esc(r.title)+'</div><small>'+esc(r.type)+' · '+esc(r.date)+'</small></div><span class="status-tag '+(r.status.startsWith('等待')?'waiting':'')+'">'+esc(r.status)+'</span></div>';
+function renderHome(){const works=MockAdapter.listAuthorizedWorks(),recs=MockAdapter.listInteractions();return '<div class="heading"><small>Friday, December 25</small><h1>我们的家</h1></div><section class="member-card"><div class="row">'+avatar('grandmother')+'<div class="grow"><div class="name">奶奶</div><small>我的家庭成员</small></div><button data-tab="profile" class="icon-button" style="color:white" aria-label="家庭关系">'+icon('right')+'</button></div><div class="card-divider"></div><div class="stats"><button data-tab="works"><strong>'+String(works.length).padStart(2,'0')+'</strong><small>共享作品</small></button><button data-tab="messages"><strong>'+String(recs.filter(r=>r.type==='活动邀请').length).padStart(2,'0')+'</strong><small>家庭活动</small></button></div></section><div class="quick"><button class="blue" data-action="compose">'+icon('message','lg')+'发留言</button><button class="peach" data-action="invite">'+icon('calendar','lg')+'约活动</button><button class="sand" data-tab="messages">'+icon('inbox','lg')+'互动记录</button></div>'+titleRow('家人分享','works','全部作品')+(works.length?workCard(works[0]):'<div class="empty">暂无授权共享作品。</div>')+titleRow('最近互动','messages','查看全部')+'<div class="card">'+(recs.length?recs.slice(0,2).map(r=>record(r)).join('<div class="divider"></div>'):'<small>暂无互动</small>')+'</div>'}
+function renderWorks(){let works=MockAdapter.listAuthorizedWorks().filter(w=>filter==='全部'||w.type===filter);return '<h1>共享作品</h1><div class="filters" aria-label="作品分类">'+['全部','食谱','故事','经验'].map(f=>'<button class="'+(filter===f?'active':'')+'" data-filter="'+f+'" aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')+'</div>'+(works.length?works.map(workCard).join(''):'<div class="empty">暂无此类共享作品。</div>')}
+function renderMessages(){return '<h1>家庭互动</h1><div class="two">'+button('发留言','compose')+button('约活动','invite','secondary')+'</div>'+MockAdapter.listInteractions().map(r=>record(r,true)).join('')}
+function renderProfile(){return '<h1>我的</h1><div class="card"><div class="row">'+avatar('granddaughter')+'<div><h2>孙女</h2><small>家庭成员 · 示例</small></div></div></div><h2>家庭关系</h2><div class="input-card sand">'+icon('users','lg')+'<div><h3>奶奶</h3><small>已建立家庭联系</small></div></div><div class="card"><label class="row between"><span><strong>互动通知</strong><br><small>演示偏好设置</small></span><input class="switch" type="checkbox" id="notify" aria-label="互动通知" '+(state.notify?'checked':'')+'></label></div><div class="full-card blue"><div class="row">'+icon('shield')+'<h3>家庭隐私</h3></div><p style="margin-top:8px">仅能访问家人授权分享的作品和家庭互动信息。</p></div>'}
+function renderDetail(){const w=active();if(!w)return '<div class="empty">这份作品已不可访问。</div>'+button('返回共享作品','works','secondary');return '<div class="heading"><small>'+esc(w.owner)+'分享 · 个人食谱</small><h1>'+esc(w.title)+'</h1></div>'+cover(true)+'<div class="row">'+avatar('grandmother')+'<div><strong>'+esc(w.owner)+'</strong><br><small>本人口述 · 小咪协助整理</small></div></div><div class="divider"></div><h2>食材</h2><div>'+w.ingredients.map(i=>'<div class="fieldline"><span>'+esc(i.name)+'</span><span>'+esc(i.amount)+'</span></div>').join('')+'</div><h2>制作方法</h2><p>'+esc(w.method)+'</p><small>原始作品 · '+esc(w.incomplete)+'</small><div class="divider"></div><h2>家人留言 · '+w.notes.length+'</h2>'+(w.notes.length?w.notes.map(n=>'<div class="detail-note"><small>'+esc(n.author)+' · '+esc(n.date)+'</small><p>'+esc(n.text)+'</p></div>').join(''):'')+button(icon('message','sm')+' 留下留言','comment','secondary')}
+function form(kind){const comment=kind==='comment',invite=kind==='invite';if(comment&&!active())return '<div class="empty">作品已不可访问。</div>';return '<h1>'+ (comment?'作品留言':invite?'发起家庭活动':'发送留言')+'</h1>'+(invite?'<div class="field"><label for="event">活动名称</label><input id="event" value="周末一起吃饭" required maxlength="80"></div><div class="field"><label for="date">活动日期</label><input id="date" type="date" required></div><div class="full-card peach">发送后由奶奶决定是否参加。您可以查看她的确认结果。</div>'+button('发送邀请','sendInvite'):'<div class="input-card sand">'+icon('person')+'<strong>发送给奶奶</strong></div><div class="field"><label for="message">'+(comment?'关于《'+esc(active().title)+'》':'留言内容')+'</label><textarea id="message" placeholder="写下想对奶奶说的话…" maxlength="500"></textarea></div><small>'+(comment?'留言不会修改原始作品。':'奶奶可以通过小咪收听这条留言。')+'</small>'+button('发送',comment?'sendComment':'sendMessage'))}
+function render(){const content=view==='main'?({home:renderHome,works:renderWorks,messages:renderMessages,profile:renderProfile}[tab]||renderHome)():view==='detail'?renderDetail():form(view);
+document.getElementById('app').innerHTML=header()+content+(toast?'<div role="status" class="notice">'+esc(toast)+'</div>':'');toast='';
+const nav=document.getElementById('nav');nav.style.display=view==='main'?'grid':'none';nav.innerHTML=[['home','home','首页'],['works','book','共享'],['messages','messages','互动'],['profile','person','我的']].map(([t,i,n])=>'<button class="'+(t===tab?'active':'')+'" data-tab="'+t+'" '+(t===tab?'aria-current="page"':'')+'>'+icon(i)+n+'</button>').join('');}
+function navigate(t,v='main'){tab=t;view=v;render();window.scrollTo(0,0)}
+function submitError(text){const prior=document.getElementById('error');if(prior)prior.remove();let node=document.createElement('div');node.id='error';node.className='notice';node.setAttribute('role','alert');node.textContent=text;document.getElementById('app').append(node)}
+function click(ev){const el=ev.target.closest('[data-tab],[data-action],[data-filter]');if(!el)return;if(el.dataset.tab){navigate(el.dataset.tab);return}if(el.dataset.filter){filter=el.dataset.filter;render();return}const a=el.dataset.action;
+if(a==='open'){selected=el.dataset.id;navigate(tab,'detail')}
+else if(a==='back'){navigate(tab,view==='comment'?'detail':'main')}
+else if(a==='works'){navigate('works')}
+else if(['compose','invite','comment'].includes(a)){navigate(tab,a)}
+else if(a==='sendMessage'||a==='sendComment'){const text=document.getElementById('message').value.trim();if(!text){submitError('请先填写留言。');return}if(a==='sendComment'){if(!MockAdapter.addComment(selected,text)){submitError('这份作品已不可访问。');return}toast='留言已保存（演示）';navigate(tab,'detail')}else{MockAdapter.sendMessage(text);toast='留言已记录，等待收听（演示）';navigate('messages')}}
+else if(a==='sendInvite'){const title=document.getElementById('event').value.trim(),date=document.getElementById('date').value;if(!title||!date){submitError('请填写活动名称和日期。');return}MockAdapter.sendInvite(title,date);toast='邀请已记录，等待本人确认（演示）';navigate('messages')}}
+document.getElementById('app').addEventListener('click',click);document.getElementById('nav').addEventListener('click',click);document.getElementById('app').addEventListener('change',e=>{if(e.target.id==='notify')MockAdapter.setNotification(e.target.checked)});
+document.getElementById('signals').innerHTML=icon('signal','sm')+icon('wifi','sm')+icon('battery','sm');render();
+</script>
+</body>
+</html>

@@ -39,7 +39,7 @@ export function initSmoothScroll() {
     const target = id && document.getElementById(id)
     if (!target) return
     e.preventDefault()
-    lenis.scrollTo(target, { offset: 0, immediate: link.hasAttribute('data-skip'), duration: .85 })
+    lenis.scrollTo(target, { offset: 0, duration: link.hasAttribute('data-skip') ? 0.9 : 0.85 })
   }
   document.addEventListener('click', onClick)
 

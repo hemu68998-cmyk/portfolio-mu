@@ -2,7 +2,8 @@
   --jr-ink: #16130f;
   --jr-red: #d7261e;
   position: relative;
-  padding: 88px 0 72px;
+  min-height: 100svh;
+  padding: clamp(44px, 5vh, 64px) var(--gutter) clamp(28px, 3vh, 44px);
   background: linear-gradient(180deg, #fdf7ec 0%, #f3f6ef 58%, #e8f1f0 100%);
   color: var(--jr-ink);
 }
@@ -40,14 +41,24 @@
 
 .jr-stage {
   position: relative;
-  margin-top: 20px;
-  padding: 0 var(--gutter);
+  margin: 0 auto;
+  max-width: var(--shell);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-/* 插画整体缓慢浮动，叠加指针带来的轻微视差 */
+@media (min-width: 1081px) {
+  .jr-stage {
+    min-height: min(660px, calc(100svh - 196px));
+  }
+}
+
+/* 插画严格按 3:2 原图比例放大展示，保持单屏完整且热区坐标零偏移 */
 .jr-art {
   position: relative;
-  width: min(1180px, 100%);
+  width: min(1100px, calc((min(680px, 100svh - 196px)) * 1.5), 100%);
   margin: 0 auto;
   translate: var(--jr-shift-x, 0) var(--jr-shift-y, 0);
   transition: translate 420ms var(--ease-out);

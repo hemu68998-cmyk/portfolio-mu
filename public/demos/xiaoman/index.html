@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小咪 AI智能音响 · 双端交互原型</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #e7ecf2;
+      color: #fcf9f3;
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      width: 100%;
+      height: 58px;
+      padding: 0 clamp(16px, 3vw, 32px);
+      background: #161310;
+      border-bottom: 1px solid rgba(252, 249, 243, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .back {
+      color: #ffbb70;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .back:hover { text-decoration: underline; }
+    .brand strong { font-size: 15px; font-weight: 600; }
+    .brand span { font-size: 12px; color: rgba(252, 249, 243, 0.56); }
+    .tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      gap: 4px;
+    }
+    .tabs button {
+      border: 0;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13px;
+      color: rgba(252, 249, 243, 0.72);
+      background: transparent;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .tabs button.active {
+      background: #ffbb70;
+      color: #221d19;
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #e7ecf2;
+    }
+    @media (max-width: 640px) {
+      .brand span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back" href="../../#lab">← 返回作品集</a>
+      <strong>小咪 AI智能音响</strong>
+      <span>双端高保真交互原型</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="active" data-tab="elderly">老人小程序端</button>
+      <button type="button" data-tab="family">家属小程序端</button>
+    </div>
+  </header>
+  <main>
+    <iframe id="frame" src="./elderly-v4-reference.html" title="小咪交互原型"></iframe>
+  </main>
+  <script>
+    const frame = document.getElementById('frame');
+    const urls = {
+      elderly: './elderly-v4-reference.html',
+      family: './family-v4-reference.html',
+    };
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        frame.src = urls[btn.dataset.tab];
+      };
+    });
+  </script>
+</body>
+</html>

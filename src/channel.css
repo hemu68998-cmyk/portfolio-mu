@@ -33,14 +33,18 @@
 .jr {padding-inline:var(--gutter);background:linear-gradient(var(--paper),#f3f6ef 50%,#e8f1f0)}
 .jr-stage {padding-inline:0}
 .jr-fallback {padding-inline:0}
-:is(.jr,.pf,.lab) {padding-top:clamp(80px,7vw,114px)}
-:is(.jr-head,.profile-channel,.lab-head) h2 {
-  margin:15px 0 0; font:600 clamp(28px,3.3vw,54px)/1.16 var(--heading);
+:is(.pf,.jr,.lab) {
+  padding-top:clamp(44px,5vh,64px);
+  padding-bottom:clamp(28px,3vh,44px);
+  scroll-margin-top:0;
+}
+:is(.jr-head,.profile-channel,.lab-head,.lab-top-left) h2 {
+  margin:10px 0 0; font:600 clamp(28px,3.3vw,54px)/1.16 var(--heading);
   letter-spacing:-.035em;
 }
-.profile-channel {margin-bottom:32px}
+.profile-channel,.jr-head {margin-bottom:20px}
 .pf-wrap {height:auto}
-@media(min-width:1081px){.pf-wrap{min-height:640px}}
+@media(min-width:1081px){.pf-wrap{min-height:0;height:min(660px,calc(100svh - 196px))}}
 :is(.pf,.jr) .signal span {background:var(--ink);color:var(--signal)}
 .contact-copy .signal {justify-content:center}
 #studio {border-top:1px solid var(--line)}

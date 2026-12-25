@@ -33,6 +33,30 @@ const DUSHULANG_NOTES = [
 
 const AI_PROJECTS = [
   {
+    tab: '个人 AI 商业项目',
+    title: '打通 AI 全流程 · 数字商品商业化闭环',
+    lead: '从 0 到 1 独立用 AI 打通创意设计、产品制作到上架变现的全流程，不到两周推出 20 款+ 数字商品，实现 90 万+ 小红书曝光量与 1,000+ 真实付费订单。',
+    metrics: [
+      ['90 万+', '不到两周 · 小红书曝光量'],
+      ['1,000+', '真实付费订单'],
+      ['20 款+', '不到两周上线商品'],
+    ],
+    slides: [
+      {
+        type: 'poster-trio',
+        label: '真实数据与爆款实证',
+        items: [
+          { src: assetPath('/lab/commerce/notes-mosaic.jpg'), caption: 'Top 6 爆款笔记真实播放与点赞表现（内容及账号信息已脱敏打码）' },
+          { src: assetPath('/lab/commerce/data-proof.jpg'), caption: '近 30 日平台真实后台数据（曝光 82.6 万 · 首页推荐 89%）' },
+          { src: assetPath('/lab/commerce/data-proof-7d.jpg'), caption: '近 7 日平台真实后台数据（曝光 71.8 万 · 环比 +703%）' },
+        ],
+      },
+    ],
+    notes: [
+      ['项目内容', '独立用 AI 打通从创意设计、自动化生产交付、宣传物料渲染到「内容种草—自动发货—云端分发」的完整商业闭环，将单款数字商品的制作周期从数小时压缩至几分钟；不到两周推出 20 款+ 个性化数字商品，实现 90 万+ 小红书曝光量与 1,000+ 真实付费订单。'],
+    ],
+  },
+  {
     tab: '小咪 AI智能音响',
     title: '小咪 AI 智能音响',
     lead: '面向 60—80 岁居家老人的适老化 AI 协作音响与双端小程序，跑通从硬件真机语音对话到代际共享的端到端 AI 产品落地。',
@@ -57,11 +81,11 @@ const AI_PROJECTS = [
     ctaHref: assetPath('/demos/reclass/ReClass.html'),
     videoSrc: assetPath('/lab/reclass/reclass-concept.mp4'),
     videoTitle: 'ReClass · 智元机器人模拟课堂 AIGC 概念宣传片',
-    videoPoster: assetPath('/lab/reclass/hero-classroom.jpg'),
+    videoPoster: assetPath('/lab/reclass/classroom-scene.jpg'),
     slides: [
-      { src: assetPath('/lab/reclass/hero-classroom.jpg'), label: '实训教室空间', fit: 'cover' },
-      { src: assetPath('/lab/reclass/ui-training.jpg'), label: 'AI 教案与情境配置', fit: 'cover' },
-      { src: assetPath('/lab/reclass/ui-review.jpg'), label: '录音与行为联动诊断', fit: 'cover' },
+      { src: assetPath('/lab/reclass/classroom-scene.jpg'), label: '智元机器人实训课堂', fit: 'cover' },
+      { src: assetPath('/lab/reclass/linkcraft-raise.jpg'), label: '灵犀 X2 动作编排实测', fit: 'cover' },
+      { src: assetPath('/lab/reclass/urdf-6poses.jpg'), label: '全关节 URDF 姿态仿真', fit: 'contain', bg: '#0C1222' },
     ],
     notes: [
       ['发现问题', '师范生上岗前缺少低风险、高频次的真实课堂突发状况演练机会；传统同学扮演式微格教学难以稳定复现学生注意力波动与追问，课后也缺乏可回溯的客观教学证据。'],
@@ -70,8 +94,8 @@ const AI_PROJECTS = [
     ],
   },
   {
-    tab: '学习计划小程序',
-    title: '学习计划小程序',
+    tab: '百度网盘学习计划小程序',
+    title: '百度网盘学习计划小程序',
     lead: '面向备考人群的网盘课程智能排期小程序，授权接入百度网盘目录，将零散视频与讲义按考期和每日可用时长自动拆解为每日任务。',
     ctaLabel: '体验学习计划原型',
     ctaHref: `${assetPath('/plan.html')}#create`,
@@ -138,7 +162,9 @@ export default function AILab() {
 
   const project = AI_PROJECTS[activeProject]
   const slide = project.slides[activeSlide] || project.slides[0]
-  const isInteractive = slide.type === 'oled-interactive'
+  const isOled = slide.type === 'oled-interactive'
+  const isTrio = slide.type === 'poster-trio'
+  const isInteractive = isOled || isTrio
   const oledState = OLED_STATES[activeOled]
 
   useEffect(() => {
@@ -202,11 +228,11 @@ export default function AILab() {
           <div className="lab-stage" aria-live="polite">
             <div className="lab-visual-col">
               <div
-                className={`lab-frame${isInteractive ? ' is-interactive' : ''}${slide.fit === 'contain' ? ' is-contain' : ''}`}
+                className={`lab-frame${isInteractive ? ' is-interactive' : ''}${isOled ? ' is-oled' : ''}${slide.fit === 'contain' ? ' is-contain' : ''}`}
                 style={slide.bg ? { background: slide.bg } : undefined}
                 onClick={isInteractive ? undefined : () => setZoomMedia({ src: slide.src, caption: `${project.title} · ${slide.label}` })}
               >
-                {isInteractive ? (
+                {isOled ? (
                   <div className="lab-oled-stage">
                     <div className="lab-speaker-box">
                       <img className="lab-speaker-shell" src={slide.src} alt="小咪正面纯黑曲面屏" />
@@ -238,6 +264,18 @@ export default function AILab() {
                       </div>
                     </div>
                   </div>
+                ) : isTrio ? (
+                  <div className="lab-poster-trio">
+                    {slide.items.map((item) => (
+                      <div
+                        key={item.src}
+                        className="lab-poster-card"
+                        onClick={() => setZoomMedia({ src: item.src, caption: item.caption })}
+                      >
+                        <img src={item.src} alt={item.caption} loading="lazy" decoding="async" />
+                      </div>
+                    ))}
+                  </div>
                 ) : (
                   <img src={slide.src} alt={`${project.title} - ${slide.label}`} loading="lazy" decoding="async" />
                 )}
@@ -264,6 +302,16 @@ export default function AILab() {
             <div className="lab-info-col">
               <h3>{project.title}</h3>
               <p className="lab-lead">{project.lead}</p>
+              {project.metrics && (
+                <div className="lab-metrics-bar">
+                  {project.metrics.map(([val, label]) => (
+                    <div className="lab-metric-item" key={label}>
+                      <strong>{val}</strong>
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
               {(project.ctaHref || project.videoSrc) && (
                 <div className="lab-actions">
                   {project.ctaHref && (
@@ -284,7 +332,7 @@ export default function AILab() {
                   )}
                 </div>
               )}
-              <div className="lab-case-notes">
+              <div className={`lab-case-notes${project.metrics ? ' no-border' : ''}`}>
                 {project.notes.map(([label, text]) => (
                   <div className="lab-note-row" key={label}>
                     <strong>{label}</strong>

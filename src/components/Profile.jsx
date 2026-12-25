@@ -101,9 +101,9 @@ export default function Profile() {
           <div className="pf-kit">
             <p className="label">核心能力与工具</p>
             <div className="skills">
-              <div><b>产品思维</b> 需求分析、规划与验证<small>墨刀 · XMind · SQL · Excel</small></div>
+              <div><b>产品思维</b> 需求分析、规划与验证<small>Figma · 墨刀 · XMind · SQL · Excel</small></div>
               <div><b>AI 实践</b> 快速开发与影像创作<small>Codex · Claude Code · 剪映</small></div>
-              <div><b>设计表达</b> 交互、视觉与三维建模<small>Figma · PS · AI · Rhino · Blender · InDesign</small></div>
+              <div><b>设计表达</b> 交互、视觉与三维建模<small>PS · AI · Rhino · Blender · InDesign</small></div>
             </div>
             <p className="label">语言</p>
             <p className="pf-kit-langs">{languages.join(' · ')}</p><a className="cv-link" href="./hemu.pdf?v=20261214" download="何霂-北师珠-28届研二-可实习6个月-随时到岗.pdf">下载简历 ↓</a>

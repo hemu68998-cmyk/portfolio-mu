@@ -431,7 +431,7 @@ body:has(.plan[open]){overflow:hidden}
   color: #1e2630;
 }
 
-/* 三联竖版数据实证陈列墙 */
+/* 多联竖版数据实证陈列墙（3~4 张自适应，点击任意一张放大） */
 .lab-poster-trio {
   width: 100%;
   height: 100%;
@@ -441,6 +441,12 @@ body:has(.plan[open]){overflow:hidden}
   padding: 14px 16px;
   align-items: center;
   background: radial-gradient(circle at 50% 0%, #261f1a 0%, #14100d 100%);
+}
+
+.lab-poster-trio[data-count='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 14px;
 }
 
 .lab-poster-card {
@@ -828,6 +834,7 @@ body:has(.lab-media-modal[open]) { overflow: hidden; }
   .lab-stage { grid-template-columns: 1fr; }
   .lab-frame { max-height: none; }
   .lab-poster-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .lab-poster-trio[data-count='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }
   .lab-oled-stage { grid-template-columns: 1fr; padding: 14px; }
   .lab-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lab-note-row { grid-template-columns: 1fr; gap: 4px; }

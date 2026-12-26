@@ -34,16 +34,7 @@ function ChannelMotion({ scene }) {
   if (scene === 'cabin') return <span className="intro-lantern" />
 
   if (scene === 'lake') {
-    return (
-      <>
-        <span className="intro-lake-shimmer" />
-        <span className="intro-ripples">
-          <span />
-          <span />
-          <span />
-        </span>
-      </>
-    )
+    return <span className="intro-lake-shimmer" />
   }
 
   return (

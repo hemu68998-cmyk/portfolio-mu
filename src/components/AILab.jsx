@@ -35,10 +35,10 @@ const AI_PROJECTS = [
   {
     tab: '个人 AI 商业项目',
     title: '打通 AI 全流程 · 数字商品商业化闭环',
-    lead: '从 0 到 1 独立用 AI 打通创意设计、产品制作到上架变现的全流程，不到两周推出 20 款+ 数字商品，实现 110 万+ 小红书曝光量与 1,000+ 真实付费订单。',
+    lead: '从 0 到 1 独立用 AI 打通创意设计、产品制作到上架变现的全流程，不到两周推出 20 款+ 数字商品，实现 120 万+ 小红书曝光量与 1,100+ 真实付费订单。',
     metrics: [
-      ['110 万+', '不到两周 · 小红书曝光量'],
-      ['1,000+', '真实付费订单'],
+      ['120 万+', '不到两周 · 小红书曝光量'],
+      ['1,100+', '真实付费订单'],
       ['20 款+', '不到两周上线商品'],
     ],
     slides: [
@@ -46,15 +46,15 @@ const AI_PROJECTS = [
         type: 'poster-trio',
         label: '真实数据与爆款实证',
         items: [
-          { src: assetPath('/lab/commerce/notes-mosaic.jpg?v=20261228'), caption: 'Top 6 爆款笔记真实播放与点赞表现（内容及账号信息已脱敏打码）' },
-          { src: assetPath('/lab/commerce/orders-proof.jpg?v=20261226'), caption: '平台真实成交订单后台（累计 1,063 单 · 买家与商品详情已脱敏）' },
-          { src: assetPath('/lab/commerce/data-proof.jpg?v=20261228'), caption: '近 30 日平台真实后台数据（曝光 111.8 万 · 观看 10.9 万 · 首页推荐 89%）' },
+          { src: assetPath('/lab/commerce/notes-top6-v2.jpg'), caption: 'Top 6 爆款笔记真实播放与点赞表现（内容及账号信息已脱敏打码）' },
+          { src: assetPath('/lab/commerce/orders-1173.jpg'), caption: '平台真实成交订单后台（累计 1,173 单 · 买家与商品详情已脱敏）' },
+          { src: assetPath('/lab/commerce/data-125w.jpg'), caption: '近 30 日平台真实后台数据（曝光 125 万 · 观看 12 万 · 首页推荐 89%）' },
           { src: assetPath('/lab/commerce/data-proof-7d.jpg'), caption: '近 7 日平台真实后台数据（曝光 71.8 万 · 环比 +703%）' },
         ],
       },
     ],
     notes: [
-      ['项目内容', '独立用 AI 打通从创意设计、自动化生产交付、宣传物料渲染到「内容种草—自动发货—云端分发」的完整商业闭环，将单款数字商品的制作周期从数小时压缩至几分钟；不到两周推出 20 款+ 个性化数字商品，实现 110 万+ 小红书曝光量与 1,000+ 真实付费订单。'],
+      ['项目内容', '独立用 AI 打通从创意设计、自动化生产交付、宣传物料渲染到「内容种草—自动发货—云端分发」的完整商业闭环，将单款数字商品的制作周期从数小时压缩至几分钟；不到两周推出 20 款+ 个性化数字商品，实现 120 万+ 小红书曝光量与 1,100+ 真实付费订单。'],
     ],
   },
   {
@@ -273,7 +273,7 @@ export default function AILab() {
                         className="lab-poster-card"
                         onClick={() => setZoomMedia({ src: item.src, caption: item.caption })}
                       >
-                        <img src={item.src} alt={item.caption} loading="lazy" decoding="async" />
+                        <img src={item.src} alt={item.caption} decoding="async" />
                       </div>
                     ))}
                   </div>
